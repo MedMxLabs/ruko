@@ -3,7 +3,7 @@
 **A voice-first guard against voice-clone payment scams for Indian elders.**
 Scaler × Wispr Flow **"India Runs on Voice"** hackathon · Theme: *Everyday access for all* · Built by Arnav Singh.
 
-An elder gets a WhatsApp voice note — *"Dadi, accident ho gaya, turant 20,000 naye UPI pe bhej do, kisi ko mat batana"* — in what sounds like her grandson's voice.
+An elder gets a WhatsApp voice note - *"Dadi, accident ho gaya, turant 20,000 naye UPI pe bhej do, kisi ko mat batana"* - in what sounds like her grandson's voice.  
 Ruko listens to the note, transcribes it (Hindi / Hinglish / Indic), scores how synthetic the voice sounds, scores how scam-like the request is, pulls out the amount, UPI ID and payee, and **puts the payment on hold**. It then places a (simulated) callback to the grandson's *saved* number, alerts the family dashboard, and **speaks a warning in the elder's language**. The elder decides **by voice** — *haan / nahi / ruko*. No typing, no reading.
 
 > ⚠️ **The payment hold is simulated** (mock UPI wallet). A real hold needs a bank / TPAP / PSP partner. All demo audio is **synthetic test audio** generated with TTS — no real person's voice was recorded or cloned.
@@ -41,6 +41,7 @@ Models are `Systran/faster-whisper-small` (ASR) and `mo-thecreator/Deepfake-audi
 Then open the app on a phone (same Wi-Fi: `http://<laptop-ip>:8000`; mic access needs HTTPS or localhost — use `cloudflared tunnel --url http://localhost:8000` or ngrok for a phone).
 
 ### Try the demo in 30 seconds
+
 1. Accept consent → pick हिन्दी → tap **"डेमो: राहुल, 98765 43210"** (a synthetic voice says the name and number; Ruko reads the digits back; tap ✓).
 2. Open **/family** in another tab.
 3. Tap **"नकली आवाज़: ₹20,000 इमरजेंसी"** → red **पैसा रोका गया** + spoken warning → simulated callback appears on the dashboard → (demo auto-taps **"Maine nahi bheja"** after 4 s, or tap it yourself) → green **आप सुरक्षित हैं**.
@@ -96,6 +97,7 @@ stateDiagram-v2
 Money is released **only** on a clear YES after the amount and payee were read back, and — when the family check was required — only after the family confirmed. A YES given *before* the family answers does not count later. Silence, unclear replies and the 15-second timeout never send money.
 
 ### Voice understanding (`backend/ruko/voice_intent.py`)
+
 * **YES:** haan, ha, haanji, ji haan, yes, ok, theek hai, ho/hoy (Marathi), aamaam/ஆமாம் (Tamil), হ্যাঁ (Bengali), हाँ, हां जी …
 * **NO:** nahi, na, mat bhejo, no, vendaam/வேண்டாம், না, नको …
 * **STOP (always wins):** ruko, rok do, cancel, stop, band karo, रुको …
@@ -104,6 +106,7 @@ Money is released **only** on a clear YES after the amount and payee were read b
 * Phone numbers: spoken digits in Hindi/English (`nau aath saat…`, `98765 43210`) → digit-by-digit read-back.
 
 ### Risk policy (`backend/ruko/risk.py`)
+
 `risk = 0.4 × clone + 0.4 × scam + 0.2 × new_payee` · **> 0.6 = HIGH** → hold + callback + family alert ·
 **0.4–0.6 = MEDIUM** → callback if amount > ₹2,000, otherwise spoken confirmation ·
 **< 0.4 = LOW** → spoken confirmation with read-back · a **low-confidence clone check** (short/noisy audio) is treated as at least MEDIUM ·
@@ -138,15 +141,15 @@ Interactive docs: `http://localhost:8000/docs`.
 
 ## Open-source pieces used
 
-| Layer | Default (no keys) | Optional |
-|---|---|---|
-| ASR | **faster-whisper `small`** (CTranslate2 Whisper, MIT) on CPU, float32, explicit language detection, temperature 0 | Sarvam Saaras (`SARVAM_API_KEY`) |
-| Clone / synthetic voice | **`mo-thecreator/Deepfake-audio-detection`** (wav2vec2, Apache-2.0, ~95 M params) via 🤗 Transformers, averaged over 4 s windows | any HF audio-classification model via `RUKO_SPOOF_MODEL`; heuristic fallback (pitch/noise-floor/loudness) |
-| Scam intent | transparent rules + keyword scorer (Hindi Devanagari + romanised, Hinglish, English, some Tamil/Bengali/Marathi) | Groq (`openai/gpt-oss-20b`) or Ollama, blended 50/50 |
-| TTS | **edge-tts** Indian neural voices (free, needs internet) → browser **Web Speech API** fallback | Sarvam Bulbul |
-| Noise suppression | **ffmpeg** `highpass + afftdn + dynaudnorm` | — |
-| App | **FastAPI** + SQLite + plain HTML/JS **PWA** (no build step) | — |
-| Demo audio | **edge-tts** + numpy noise (`scripts/make_samples.py`) | — |
+| Layer                   | Default (no keys)                                                                                                            | Optional                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ASR                     | **faster-whisper** `small` (CTranslate2 Whisper, MIT) on CPU, float32, explicit language detection, temperature 0            | Sarvam Saaras (`SARVAM_API_KEY`)                                                                          |
+| Clone / synthetic voice | `mo-thecreator/Deepfake-audio-detection` (wav2vec2, Apache-2.0, ~95 M params) via 🤗 Transformers, averaged over 4 s windows | any HF audio-classification model via `RUKO_SPOOF_MODEL`; heuristic fallback (pitch/noise-floor/loudness) |
+| Scam intent             | transparent rules + keyword scorer (Hindi Devanagari + romanised, Hinglish, English, some Tamil/Bengali/Marathi)             | Groq (`openai/gpt-oss-20b`) or Ollama, blended 50/50                                                      |
+| TTS                     | **edge-tts** Indian neural voices (free, needs internet) → browser **Web Speech API** fallback                               | Sarvam Bulbul                                                                                             |
+| Noise suppression       | **ffmpeg** `highpass + afftdn + dynaudnorm`                                                                                  | —                                                                                                         |
+| App                     | **FastAPI** + SQLite + plain HTML/JS **PWA** (no build step)                                                                 | —                                                                                                         |
+| Demo audio              | **edge-tts** + numpy noise (`scripts/make_samples.py`)                                                                       | —                                                                                                         |
 
 **How we picked the clone model (tested on this machine, Nov 2026):** we ran 4 HF deepfake classifiers on Hindi TTS clips and real LibriSpeech human clips. `garystafford/wav2vec2-deepfake-voice-detector` and `MelodyMachine/Deepfake-audio-detection-V2` flagged at least one real human clip as fake (0.98 / 0.998); `Gustking/wav2vec2-large-xlsr…` scored everything ~0.1 (no signal). `mo-thecreator/Deepfake-audio-detection` rated all three human clips real and flagged most TTS as fake, so it is the default — but it is **not reliable on its own**, which is why Ruko never sends or blocks money on the detector score alone: the family callback is the source of truth.
 
@@ -163,13 +166,16 @@ python scripts/screenshots.py http://127.0.0.1:8000 screenshots-ruko mobile    #
 python scripts/screenshots.py http://127.0.0.1:8000 screenshots-ruko desktop   # 1440x900
 python scripts/mobile_web_check.py http://127.0.0.1:8797 http://127.0.0.1:8000 screenshots-ruko  # Android bundle, cross-origin
 ```
+
 The screenshot script feeds a real audio file ("हाँ, भेज दो") into Chrome's fake microphone, so the reply really goes mic → MediaRecorder → Whisper → yes/no parser → wallet.
 Results from our run are in [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
 
 ---
 
 ## Design (v4)
+
 A clean, minimal interface: lots of whitespace, a precise grid, hairline borders, and 12–20px radii. Original work in this style — no third-party site's code or assets.
+
 * **Type** (SIL OFL, subset and self-hosted in `frontend/fonts/`): **Inter** for Latin (with `-apple-system` / system-ui as fallback) and **Noto Sans Devanagari** for Hindi. Large tight headlines, generous body line-height, fine weights. Licences sit beside the fonts.
 * **Palette:** near-white paper `#F7F7F8` and soft gray in light mode; true deep gray/black (`#0B0B0D` / `#161618`) in dark. One blue-violet accent `#5348E8` for primary actions. Semantic red `#C63B32` is reserved for HOLD / stop, and green `#1F7A4F` for safe — both a little quieter than before. All text pairs pass WCAG AA.
 * **Icons:** a self-made 24px line set (`frontend/icons.svg`), 1.5px stroke, round caps, no emoji or icon font.
@@ -177,11 +183,13 @@ A clean, minimal interface: lots of whitespace, a precise grid, hairline borders
 * **Elder-first:** tap targets of 64px or more (yes/no stay large), body text of 20px or more, everything spoken (edge-tts, falling back to Web Speech), Hindi first.
 
 ## Language and theme
+
 * A header toggle **EN ⇄ हिं** on `/`, `/family` and `/about` (repeated in Settings) switches every UI string between Hindi and English. The dictionary is `frontend/i18n.js` (251 keys, parity is tested). The choice is stored as `localStorage.ruko.uiLang`, sets `<html lang>`, and stays Hindi-first by default. Spoken warnings and "you are safe" follow the UI language (`X-Ruko-UI-Lang`); scam analysis itself still works on Hindi, English or Hinglish audio.
 * A header sun/moon toggle follows `prefers-color-scheme` on first visit, then `localStorage.ruko.theme`. Both buttons are keyboard-accessible (`aria-pressed`, `aria-label`) and ship in the Capacitor Android app, which shares this frontend.
 * Lighthouse accessibility **100** on all three pages, in both light and dark themes.
 
 ## Safety rules (enforced in code, covered by regression tests)
+
 * "आप सुरक्षित हैं" is spoken only when risk is LOW, no safety floor fired, and there is no money ask to a new payee (`pipeline.safe_to_say_safe`).
 * Floors: authority + money + (urgency or secrecy) → HIGH; OTP/PIN + money → HIGH; a strong scam score with money → at least MEDIUM; a look-alike of a saved UPI → MEDIUM.
 * A low-confidence clone check is never LOW. The family callback is mandatory above ₹2,000.
@@ -189,6 +197,7 @@ A clean, minimal interface: lots of whitespace, a precise grid, hairline borders
 * Silence, timeouts, unclear speech and errors never release money.
 
 ## Privacy & safety
+
 * Consent screen (spoken + buttons) before any audio is analysed; the API refuses `/api/analyze` without consent.
 * Uploaded audio is written to a private temp file only for ffmpeg decoding and **deleted immediately**; SQLite stores **only transcripts, scores and payment states** (`audio_deleted = 1` on every check).
 * Fail closed: unclear speech, silence, timeouts, model errors → no money moves.
@@ -196,9 +205,11 @@ A clean, minimal interface: lots of whitespace, a precise grid, hairline borders
 * No secrets in the repo; `.env` is git-ignored; everything runs without keys.
 
 ## How Wispr Flow was used to build Ruko (build by voice)
+
 > ✏️ *Arnav: swap these for your real dictated prompts and add 2–3 screen clips of Wispr Flow in the demo video before submitting.*
 
 Wispr Flow is the **keyboard** for this project, not a runtime dependency — Ruko itself does not call Wispr. Prompts and docs are dictated in Hinglish into Cursor / the AI coding agents:
+
 * **Prompts to the coding agent**, e.g. *"FastAPI mein ek mock UPI wallet state machine banao — pending, held, verifying, released, cancelled — aur release sirf tab ho jab elder ne amount read-back ke baad clear haan bola ho."*
 * **The yes/no lexicon and Hindi microcopy** — speaking the phrases elders actually say (*haanji, ho, aamaam, vendaam, rok do*) was faster and more natural than typing Devanagari/Tamil.
 * **Test cases by voice** — *"add a test: elder says haan before the family confirms, money must stay held."*
@@ -207,6 +218,7 @@ Wispr Flow is the **keyboard** for this project, not a runtime dependency — Ru
 The point of the hackathon is the same as the product's: for people who can't or don't want to type, voice is the interface.
 
 ## Limitations (honest)
+
 * **Payment hold and callback are simulated.** Real holds need a bank/TPAP/PSP partner (e.g. new-payee delay + DoT Financial Fraud Risk Indicator); real calls need Exotel or similar.
 * **Clone detection is weak out-of-domain.** Open detectors trained on ASVspoof-style data misjudge new TTS engines, WhatsApp Opus compression and Indian-language audio. In our demo both notes are TTS; the detector scores the "genuine" one 0.75 too (correctly synthetic) and the formula still rates it LOW because there is no scam intent and the payee is the saved UPI.
 * **ASR:** Whisper-small on CPU handles Hindi TTS well but will struggle with heavy dialects, very noisy rooms and long notes (only the first ~2 minutes are processed). Tamil/Bengali/Marathi UI messages and yes/no words are included, but scam keywords are deepest for Hindi/Hinglish/English. Sarvam Saaras (optional) is better for code-mix.
@@ -216,6 +228,7 @@ The point of the hackathon is the same as the product's: for people who can't or
 * Single-elder, single-family-contact prototype; no auth on the family dashboard (add before any real deployment).
 
 ## Repo layout
+
 ```
 backend/ruko/   main.py (API) · pipeline.py · asr.py · spoof.py · scam_intent.py · llm.py · voice_intent.py
                 risk.py · wallet.py · tts.py · messages.py (hi/en/ta/bn/mr) · audio.py · db.py · config.py

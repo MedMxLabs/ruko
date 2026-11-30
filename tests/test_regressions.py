@@ -79,9 +79,13 @@ def hold_client(client, monkeypatch):
     """Run the audio pipeline on a real sample with scripted ASR + clone scores (fast, no models)."""
     from pathlib import Path
 
-    from ruko import asr
+    from ruko import asr, audio
 
     data = (Path(__file__).resolve().parents[1] / "frontend" / "samples" / "elder_haan.ogg").read_bytes()
+    # Fake PCM so these regressions don't need ffmpeg installed (they test risk/wording, not decode).
+    fake = np.zeros(audio.SR * 2, dtype=np.float32)
+    monkeypatch.setattr(audio, "decode_bytes", lambda data, denoise=False, max_seconds=120: fake)
+    monkeypatch.setattr(audio, "quality", lambda a: audio.Quality(2.0, -20.0, 25.0, 0.0))
 
     def run(clone, confident, text=SON_SCAM):
         monkeypatch.setattr(asr, "transcribe", lambda a, hint=None, detect=True: asr.Transcript(

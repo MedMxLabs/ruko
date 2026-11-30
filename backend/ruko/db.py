@@ -119,6 +119,20 @@ def get_payment(pid: str) -> Payment | None:
     return Payment(**json.loads(r["data"])) if r else None
 
 
+def mutate_payment(pid: str, fn) -> Payment:
+    """Load → mutate → save under one lock so concurrent elder/family replies cannot last-write-wins."""
+    with _lock:
+        r = conn().execute("SELECT data FROM payments WHERE id = ?", (pid,)).fetchone()
+        if r is None:
+            raise KeyError(pid)
+        p = Payment(**json.loads(r["data"]))
+        fn(p)
+        conn().execute("INSERT OR REPLACE INTO payments (id, check_id, state, data, updated_at) VALUES (?,?,?,?,?)",
+                       (p.id, p.check_id, p.state, json.dumps(p.dict(), ensure_ascii=False), p.updated_at))
+        conn().commit()
+        return p
+
+
 def list_payments(open_only: bool = False) -> list[Payment]:
     q = "SELECT data FROM payments"
     if open_only:

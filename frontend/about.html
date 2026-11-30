@@ -14,57 +14,88 @@
 <body class="about">
 <a class="skip" href="#main" data-i18n="skip.about">सीधे विषय पर जाएँ</a>
 <header class="mast">
-  <a class="wordmark" href="about.html"><b>रुको</b><span>Ruko · <i data-i18n="brand.tag">pehle confirm karo</i></span></a>
+  <a class="wordmark" href="about.html" aria-current="page"><b>रुको</b><span>Ruko · <i data-i18n="brand.tag">pehle confirm karo</i></span></a>
   <nav aria-label="Pages" data-i18n-aria="nav.pages"><a href="./" data-i18n="nav.app">ऐप</a><a href="family.html" data-i18n="nav.family">परिवार</a></nav>
   <div class="togs">
     <button type="button" class="tog tog-lang" aria-pressed="false" aria-label="EN ⇄ हिं. भाषा बदलें। अभी हिन्दी। अंग्रेज़ी के लिए दबाएँ।" data-i18n-aria="tog.lang.aria"><span class="lg lg-en">EN</span><span class="swap" aria-hidden="true">⇄</span><span class="lg lg-hi">हिं</span></button>
     <button type="button" class="tog tog-theme" aria-pressed="false" aria-label="थीम बदलें। अभी हल्की। गहरी थीम के लिए दबाएँ।" data-i18n-aria="tog.theme.aria"><svg class="ico sun" aria-hidden="true"><use href="icons.svg#sun"/></svg><svg class="ico moon" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
   </div>
 </header>
-<main class="frame" id="main">
-  <section class="hero" aria-labelledby="h-hero">
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div>
+
+<main id="main">
+  <!-- First viewport: brand + one line + lede + CTAs + dominant voice-note visual -->
+  <section class="lp-hero" aria-labelledby="h-brand">
+    <div class="lp-hero-atm" aria-hidden="true"></div>
+    <div class="lp-hero-inner">
+      <div class="lp-hero-copy">
+        <p class="lp-brand" id="h-brand" lang="hi">रुको</p>
+        <h1 class="lp-line" data-i18n-html="about.h"><span class="h-rest">पहले <em>confirm</em>&nbsp;करो।</span></h1>
+        <p class="lp-lede" data-i18n="about.lede">आवाज़ पोते जैसी है। माँग पैसे की है। रुको वही पल है जहाँ आप पहले confirm करते हैं।</p>
+        <div class="cta lp-cta">
+          <a class="primary" href="./"><svg class="ico" aria-hidden="true"><use href="icons.svg#mic"/></svg><span data-i18n="about.ctaApp">ऐप खोलिए</span></a>
+          <a href="family.html"><svg class="ico" aria-hidden="true"><use href="icons.svg#family"/></svg><span data-i18n="about.ctaFamily">परिवार डैशबोर्ड</span></a>
+        </div>
+      </div>
+
+      <aside class="lp-stage" aria-label="उदाहरण: पैसे माँगता voice note, जिसे रुको ने रोक दिया" data-i18n-aria="about.chatAria">
+        <div class="lp-phone">
+          <div class="lp-phone-bezel" aria-hidden="true"></div>
+          <div class="lp-thread">
+            <div class="who"><span data-i18n="about.who">राहुल (पोता)</span><span data-i18n="about.when">रात 10:42</span></div>
+            <div class="bubble"><span class="pl" aria-hidden="true"><svg class="ico"><use href="icons.svg#play"/></svg></span><span class="bars" id="bars" aria-hidden="true"></span><time>0:14</time></div>
+            <div class="bubble txt" data-i18n="about.bubble">“दादी, एक्सीडेंट हो गया है… बीस हज़ार अभी भेज दो। किसी को मत बताना।”</div>
+            <div class="intercept" id="intercept" role="note">
+              <svg class="ico" aria-hidden="true"><use href="icons.svg#hand"/></svg>
+              <div><b data-i18n="about.hold">रुको। ₹20,000 रोका गया।</b><span data-i18n="about.holdSub">राहुल के असली नंबर पर फ़ोन जा रहा है</span></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="frame about-rest">
+    <section class="lp-why" aria-labelledby="h-why">
       <p class="kicker" data-i18n="about.kicker">India Runs on Voice · प्रोटोटाइप</p>
-      <h1 id="h-hero" data-i18n-html="about.h"><span class="stop">रुको।</span><br>पहले <em>confirm</em>&nbsp;करो।</h1>
-      <p class="lede" data-i18n="about.lede">आवाज़ पोते जैसी है। माँग पैसे की है, और जल्दी की। ऐसे में एक पल रुकना ही सबसे बड़ी सुरक्षा है, और रुको वही पल देता है।</p>
-      <div class="cta"><a class="primary" href="./"><svg class="ico" aria-hidden="true"><use href="icons.svg#mic"/></svg><span data-i18n="about.ctaApp">ऐप खोलिए</span></a><a href="family.html"><svg class="ico" aria-hidden="true"><use href="icons.svg#family"/></svg><span data-i18n="about.ctaFamily">परिवार डैशबोर्ड</span></a></div>
-    </div>
-    <div class="chat" aria-label="उदाहरण: पैसे माँगता voice note, जिसे रुको ने रोक दिया" data-i18n-aria="about.chatAria">
-      <div class="who"><span data-i18n="about.who">राहुल (पोता)</span><span data-i18n="about.when">रात 10:42</span></div>
-      <div class="bubble"><span class="pl"><svg class="ico" aria-hidden="true"><use href="icons.svg#play"/></svg></span><span class="bars" id="bars"></span><time>0:14</time></div>
-      <div class="bubble txt" data-i18n="about.bubble">“दादी, एक्सीडेंट हो गया है… बीस हज़ार अभी भेज दो। किसी को मत बताना।”</div>
-      <div class="intercept" role="note"><svg class="ico" aria-hidden="true"><use href="icons.svg#hand"/></svg><div><b data-i18n="about.hold">रुको। ₹20,000 रोका गया।</b><span data-i18n="about.holdSub">राहुल के असली नंबर पर फ़ोन जा रहा है</span></div></div>
-    </div>
-  </section>
+      <h2 id="h-why" data-i18n="about.whyH">आवाज़ पर भरोसा अब काफ़ी नहीं।</h2>
+      <div class="stat-row" aria-label="यह क्यों ज़रूरी है" data-i18n-aria="about.whyAria">
+        <div class="stat reveal"><b>10<small> sec</small></b><p data-i18n="about.stat1">किसी की आवाज़ की नकल बनाने के लिए दस सेकंड की रिकॉर्डिंग काफ़ी हो सकती है। एक WhatsApp voice note से भी लंबी नहीं।</p><cite data-i18n="about.stat1src">स्रोत: INTERPOL</cite></div>
+        <div class="stat reveal"><b>$893M</b><p data-i18n="about.stat2">2025 में अमेरिका में AI से जुड़ी 22,364 शिकायतें, और लगभग 893 मिलियन डॉलर का नुकसान। ये सिर्फ़ अमेरिका के आँकड़े हैं।</p><cite data-i18n="about.stat2src">स्रोत: FBI IC3, 2025 Internet Crime Report (US)</cite></div>
+      </div>
+    </section>
 
-  <section class="stat-block" aria-label="यह क्यों ज़रूरी है" data-i18n-aria="about.whyAria">
-    <div class="stat reveal"><b>10<small style="font-size:.35em"> sec</small></b><p data-i18n="about.stat1">किसी की आवाज़ की नकल बनाने के लिए दस सेकंड की रिकॉर्डिंग काफ़ी हो सकती है। एक WhatsApp voice note से भी लंबी नहीं।</p><cite data-i18n="about.stat1src">स्रोत: INTERPOL</cite></div>
-    <div class="stat reveal"><b>$893M</b><p data-i18n="about.stat2">2025 में अमेरिका में AI से जुड़ी 22,364 शिकायतें, और लगभग 893 मिलियन डॉलर का नुकसान। ये सिर्फ़ अमेरिका के आँकड़े हैं।</p><cite data-i18n="about.stat2src">स्रोत: FBI IC3, 2025 Internet Crime Report (US)</cite></div>
-  </section>
+    <section class="lp-how" aria-labelledby="h-how">
+      <p class="kicker" data-i18n="about.howKicker">कैसे काम करता है</p>
+      <h2 id="h-how" data-i18n="about.howH">सुनता है। जाँचता है। रोकता है। पूछता है।</h2>
+      <ol class="lp-steps">
+        <li class="reveal"><span class="lp-step-n" aria-hidden="true">01</span><div><h3 data-i18n="about.c1h">सुनता है।</h3><p data-i18n="about.c1">दादी voice note रुको को सुनाती हैं, या WhatsApp से फ़ाइल चुनती हैं। पढ़ने-लिखने की ज़रूरत नहीं। रुको हर बात बोलकर बताता है।</p></div></li>
+        <li class="reveal"><span class="lp-step-n" aria-hidden="true">02</span><div><h3 data-i18n="about.c2h">दो बार जाँचता है।</h3><p data-i18n="about.c2">पहले आवाज़: क्या ये मशीन से बनी है? फिर बात: पैसा, जल्दी, छुपाना, नया UPI। दोनों मिलाकर एक साफ़ फ़ैसला।</p></div></li>
+        <li class="reveal"><span class="lp-step-n" aria-hidden="true">03</span><div><h3 data-i18n="about.c3h">रोकता है।</h3><p data-i18n="about.c3">ख़तरा दिखा तो पैसा वहीं रुक जाता है। रक़म और खाता पढ़कर सुनाता है। जवाब न मिले, तो रोक बनी रहती है।</p></div></li>
+        <li class="reveal"><span class="lp-step-n" aria-hidden="true">04</span><div><h3 data-i18n="about.c4h">परिवार से पूछता है।</h3><p data-i18n="about.c4">सेव किए नंबर पर कॉल। “मैंने नहीं भेजा” पर रद्द। “हाँ” के बाद भी आख़िरी हाँ दादी की।</p></div></li>
+      </ol>
+    </section>
 
-  <div class="chapters">
-    <section class="chapter reveal"><div class="no">01</div><h2 data-i18n="about.c1h">सुनता है।</h2>
-      <div><p data-i18n="about.c1">दादी voice note रुको को सुनाती हैं, या WhatsApp से फ़ाइल चुनती हैं। पढ़ने-लिखने की ज़रूरत नहीं। रुको हर बात बोलकर बताता है, हिन्दी, English, तमिल, बांग्ला या मराठी में।</p><p class="sub" data-i18n="about.c1sub">जाँच होते ही आवाज़ मिट जाती है। रहता है लिखा हुआ text और score, ताकि परिवार देख सके क्या हुआ।</p></div></section>
-    <section class="chapter reveal"><div class="no">02</div><h2 data-i18n="about.c2h">दो बार जाँचता है।</h2>
-      <div><p data-i18n="about.c2">पहले आवाज़: क्या ये मशीन से बनी है? फिर बात: पैसा, जल्दी, “किसी को मत बताना”, पुलिस या CBI का डर, नया UPI खाता। दोनों मिलाकर एक साफ़ फ़ैसला।</p><p class="sub" data-i18n="about.c2sub">नकली आवाज़ कभी-कभी जाँच से बच जाती है। धोखे वाली बात शायद ही बदलती है। रुको दोनों को तौलता है, और अनजान खाते पर पैसे की माँग को “सुरक्षित” नहीं कहता।</p></div></section>
-    <section class="chapter reveal"><div class="no">03</div><h2 data-i18n="about.c3h">रोकता है।</h2>
-      <div><p data-i18n="about.c3">ख़तरा दिखा तो पैसा वहीं रुक जाता है। रुको दादी को बताता है कि क्यों, और रक़म व खाता पढ़कर सुनाता है। जवाब न मिले, तो पैसा रुका ही रहता है।</p><p class="sub" data-i18n="about.c3sub">चुप्पी से पैसा नहीं जाता। समय खत्म होने पर भी रोक बनी रहती है। लाल “रुको” बटन कभी भी सब रोक देता है।</p></div></section>
-    <section class="chapter reveal"><div class="no">04</div><h2 data-i18n="about.c4h">परिवार से पूछता है।</h2>
-      <div><p data-i18n="about.c4">रुको सेव किए गए नंबर पर राहुल को फ़ोन करता है। “मैंने नहीं भेजा” दबाते ही पैसा रद्द। “हाँ, मैंने भेजा” के बाद भी आख़िरी हाँ दादी की होती है।</p><p class="sub" data-i18n="about.c4sub">कॉल हमेशा सेटअप में सेव किए नंबर पर जाती है, आवाज़ में सुने नाम पर नहीं।</p></div></section>
+    <section class="honest reveal" aria-labelledby="h-honest">
+      <p class="kicker" data-i18n="about.honestKicker">सच्चाई</p>
+      <h2 id="h-honest" data-i18n="about.honestH">ये प्रोटोटाइप है, जादू नहीं।</h2>
+      <ul>
+        <li data-i18n-html="about.l1">पैसा रोकना और फ़ोन कॉल अभी <b>simulated</b> हैं। असली पैसा नहीं जाता।</li>
+        <li data-i18n="about.l2">नकली आवाज़ पकड़ने वाला मॉडल ग़लत भी हो सकता है, इसीलिए परिवार वाला कदम ज़रूरी है।</li>
+        <li data-i18n="about.l3">सारे डेमो नमूने कंप्यूटर से बनी आवाज़ें हैं, किसी असली इंसान की नहीं।</li>
+        <li data-i18n="about.l4">सब कुछ बिना API key के, खुले मॉडलों पर चलता है: Whisper और एक wav2vec2 classifier।</li>
+      </ul>
+    </section>
+
+    <section class="lp-end" aria-labelledby="h-end">
+      <h2 id="h-end" data-i18n="about.endH">अब आज़माइए।</h2>
+      <p data-i18n="about.endLede">डेमो voice note चलाएँ। देखिए रुको कैसे रोकता है।</p>
+      <div class="cta">
+        <a class="primary" href="./"><svg class="ico" aria-hidden="true"><use href="icons.svg#mic"/></svg><span data-i18n="about.ctaApp">ऐप खोलिए</span></a>
+      </div>
+    </section>
   </div>
-
-  <section class="honest" aria-labelledby="h-honest">
-    <p class="kicker" data-i18n="about.honestKicker">सच्चाई</p>
-    <h2 id="h-honest" data-i18n="about.honestH">ये प्रोटोटाइप है, जादू नहीं।</h2>
-    <ul>
-      <li data-i18n-html="about.l1">पैसा रोकना और फ़ोन कॉल अभी <b>simulated</b> हैं। असली पैसा नहीं जाता।</li>
-      <li data-i18n="about.l2">नकली आवाज़ पकड़ने वाला मॉडल ग़लत भी हो सकता है, इसीलिए परिवार वाला कदम ज़रूरी है।</li>
-      <li data-i18n="about.l3">सारे डेमो नमूने कंप्यूटर से बनी आवाज़ें हैं, किसी असली इंसान की नहीं।</li>
-      <li data-i18n="about.l4">सब कुछ बिना API key के, खुले मॉडलों पर चलता है: Whisper और एक wav2vec2 classifier।</li>
-    </ul>
-  </section>
 </main>
+
 <footer class="foot"><span data-i18n="foot.note">Ruko · Scaler × Wispr Flow “India Runs on Voice”</span><a href="./" data-i18n="nav.elder">दादी का ऐप</a><a href="family.html" data-i18n="foot.family">परिवार डैशबोर्ड</a><span data-i18n="foot.fonts">फ़ॉन्ट: Inter, Noto Sans Devanagari (SIL OFL)</span></footer>
 <script src="i18n.js" defer></script>
 <script src="prefs.js" defer></script>

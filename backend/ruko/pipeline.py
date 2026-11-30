@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -9,10 +10,49 @@ from concurrent.futures import ThreadPoolExecutor
 from . import asr, audio, config, ctx, db, risk, scam_intent, spoof
 from .messages import say
 from .voice_intent import amount_readback, parse_yes_no
-from .wallet import Payment
+from .wallet import Payment, TransitionError
 
 log = logging.getLogger("ruko.pipeline")
 _pool = ThreadPoolExecutor(max_workers=4)
+# Stop bumps this so an in-flight analyze cannot land a hold after the elder already said stop.
+_stop_epoch = 0
+_stop_lock = threading.Lock()
+
+
+def _stop_epoch_now() -> int:
+    with _stop_lock:
+        return _stop_epoch
+
+
+def _bump_stop_epoch() -> int:
+    global _stop_epoch
+    with _stop_lock:
+        _stop_epoch += 1
+        return _stop_epoch
+
+
+def _stopped_result(lang: str, check_id: str | None = None, payment: Payment | None = None) -> dict:
+    return {
+        "status": "ok",
+        "check": db.get_check(check_id) if check_id else None,
+        "payment": payment_view(payment, lang) if payment else None,
+        "ui": ui("cancelled", lang),
+        "speech": _speech(say("stopped", lang), lang),
+        "next": "done",
+        "aborted": True,
+    }
+
+
+def _cancel_payment(pid: str, why: str, lang: str) -> Payment | None:
+    def _cancel(p: Payment) -> None:
+        p.cancel("elder", why)
+        p.last_message = _speech(say("stopped", lang), lang)
+        db.update_alerts(p.id, "resolved: elder stopped")
+
+    try:
+        return db.mutate_payment(pid, _cancel)
+    except (KeyError, TransitionError):
+        return db.get_payment(pid)
 
 UI = {
     "held": {"color": "red", "icon": "hand", "title": {"hi": "पैसा रोका गया", "en": "Payment held", "ta": "பணம் நிறுத்தப்பட்டது", "bn": "টাকা আটকানো হয়েছে", "mr": "पैसे थांबवले"}},
@@ -63,8 +103,9 @@ def payment_view(p: Payment, lang: str) -> dict:
 
 
 def _contact_names(prof: dict) -> list[str]:
-    names = [prof.get("contact_name") or ""]
-    return [n for n in names if n] + ["Rahul", "राहुल"]
+    # Only the saved contact counts as family. Demo "Rahul" lives in setup, not hardwired here.
+    name = (prof.get("contact_name") or "").strip()
+    return [name] if name else []
 
 
 def _place_callback(p: Payment, check: dict, prof: dict) -> None:
@@ -85,6 +126,7 @@ def _place_callback(p: Payment, check: dict, prof: dict) -> None:
 def analyze(data: bytes | None = None, transcript_override: str | None = None, source: str = "upload") -> dict:
     """Run the full pipeline. Returns a response for the elder app."""
     t0 = time.time()
+    epoch = _stop_epoch_now()
     prof = db.get_profile()
     lang = ctx.message_lang(prof.get("language"))
     check_id = "chk_" + uuid.uuid4().hex[:10]
@@ -170,22 +212,51 @@ def analyze(data: bytes | None = None, transcript_override: str | None = None, s
         amount_words = amount_readback(intent.amount, lang) if intent.amount else ""
         if r.action == "hold_and_verify":
             if payment:
+                if _stop_epoch_now() != epoch:
+                    return _stopped_result(lang, check_id)
                 payment.hold(f"risk {r.risk:.2f} ({r.level})")
                 payment.start_verification()
                 voice_fake = sp.score >= CLONE_WARN_AT and sp.confident
                 speech = say("high_hold" if voice_fake else "high_hold_scam", lang, payee=contact, amount=amount_words)
+                payment.last_message = _speech(speech, lang)
+                # Persist before family alerts so Stop can cancel a real row; re-check epoch after save.
+                db.save_payment(payment)
+                if _stop_epoch_now() != epoch:
+                    cancelled = _cancel_payment(payment.id, "elder stopped during analyze", lang)
+                    return _stopped_result(lang, check_id, cancelled)
+                _place_callback(payment, check, prof)
+                if _stop_epoch_now() != epoch:
+                    cancelled = _cancel_payment(payment.id, "elder stopped during analyze", lang)
+                    return _stopped_result(lang, check_id, cancelled)
+                view, nxt = ui("held", lang), "await_family"
             else:
+                # High risk but no amount: warn + family alert, no fake payment row (verify would 404).
+                # next=done — no payment id to poll; UI must not wait on await_family.
+                if _stop_epoch_now() != epoch:
+                    return _stopped_result(lang, check_id)
                 speech = say("high_no_amount", lang, payee=contact)
-            p_for_alert = payment or Payment(amount=0, payee=who, check_id=check_id, state="held")
-            _place_callback(p_for_alert, check, prof)
-            view, nxt = ui("held", lang), "await_family"
+                view, nxt = ui("held", lang), "done"
+                name = prof.get("contact_name") or "Family"
+                phone = prof.get("contact_phone") or ""
+                masked = ("XXXXXX" + phone[-4:]) if phone and phone[-4:].isdigit() else phone
+                db.add_alert(
+                    "family_alert", None, check_id, name, masked,
+                    f"ALERT: high-risk voice note with no clear amount (risk {r.risk:.2f}, scam {intent.scam_score:.2f}, "
+                    f"clone {sp.score:.2f}). Please call her. Transcript: {tr.text[:160]}",
+                    status="sent",
+                )
         else:
+            if _stop_epoch_now() != epoch:
+                return _stopped_result(lang, check_id)
             key = "low_ask" if r.level == "low" else "medium_ask"
             speech = say(key, lang, payee=who, amount=amount_words)
             view, nxt = ui("pending", lang), "await_reply"
-        if payment:
-            payment.last_message = _speech(speech, lang)
-            db.save_payment(payment)
+            if payment:
+                payment.last_message = _speech(speech, lang)
+                db.save_payment(payment)
+                if _stop_epoch_now() != epoch:
+                    cancelled = _cancel_payment(payment.id, "elder stopped during analyze", lang)
+                    return _stopped_result(lang, check_id, cancelled)
     return {"status": "ok", "check": db.get_check(check_id), "payment": payment_view(payment, lang) if payment else None,
             "ui": view, "speech": _speech(speech, lang), "next": nxt}
 
@@ -225,66 +296,70 @@ def escalate_unclear(check_id: str, ask_family: bool) -> dict:
 def elder_reply(payment_id: str, text: str | None, via: str = "voice", asr_conf: float | None = None) -> dict:
     prof = db.get_profile()
     lang = ctx.message_lang(prof.get("language"))
-    p = db.get_payment(payment_id)
-    if p is None:
-        raise KeyError(payment_id)
     parsed = parse_yes_no(text)
     if asr_conf is not None and asr_conf < 0.35 and via == "voice" and not parsed["stop"]:
         parsed = {"intent": "unclear", "stop": False, "matched": [], "reason": "speech not clear"}
-    outcome = p.elder_reply(parsed["intent"], stop=parsed["stop"])
-    who = p.payee
-    amt = amount_readback(p.amount, lang)
-    show_buttons = False
-    if outcome == "released":
-        speech = say("released", lang, payee=who, amount=amt)
-    elif outcome == "stopped":
-        speech = say("stopped", lang)
+    box: dict = {}
+
+    def _apply(p: Payment) -> None:
+        outcome = p.elder_reply(parsed["intent"], stop=parsed["stop"])
+        who, amt = p.payee, amount_readback(p.amount, lang)
+        show_buttons = False
+        if outcome == "released":
+            speech = say("released", lang, payee=who, amount=amt)
+        elif outcome == "stopped":
+            speech = say("stopped", lang)
+        elif outcome == "cancelled":
+            speech = say("cancelled", lang)
+        elif outcome == "waiting_family":
+            speech = say("waiting_family", lang, payee=payee_label(None, lang))
+        elif outcome == "unclear":
+            show_buttons = p.unclear_count >= 2
+            speech = say("use_buttons", lang) + " " + say("readback", lang, payee=who, amount=amt) if show_buttons else say("unclear_reply", lang)
+        else:
+            speech = say("cancelled" if p.state == "cancelled" else "released", lang, payee=who, amount=amt)
+        if p.state == "released":
+            db.update_alerts(p.id, "resolved: released")
+        elif p.state == "cancelled":
+            db.update_alerts(p.id, "resolved: cancelled")
+        p.last_message = _speech(speech, lang)
+        box.update(outcome=outcome, speech=speech, show_buttons=show_buttons)
+
+    p = db.mutate_payment(payment_id, _apply)
+    if box.get("outcome") == "stopped":
         stop_all("elder said stop")
-    elif outcome == "cancelled":
-        speech = say("cancelled", lang)
-    elif outcome == "waiting_family":
-        speech = say("waiting_family", lang, payee=payee_label(None, lang))
-    elif outcome == "unclear":
-        show_buttons = p.unclear_count >= 2
-        speech = say("use_buttons", lang) + " " + say("readback", lang, payee=who, amount=amt) if show_buttons else say("unclear_reply", lang)
-    else:
-        speech = say("cancelled" if p.state == "cancelled" else "released", lang, payee=who, amount=amt)
-    if p.state == "released":
-        db.update_alerts(p.id, "resolved: released")
-    elif p.state == "cancelled":
-        db.update_alerts(p.id, "resolved: cancelled")
-    p.last_message = _speech(speech, lang)
-    db.save_payment(p)
-    p = db.get_payment(payment_id) or p
-    return {"heard": text or "", "via": via, "parsed": parsed, "outcome": outcome, "payment": payment_view(p, lang),
-            "ui": ui(p.state, lang), "speech": _speech(speech, lang), "show_buttons": show_buttons}
+        p = db.get_payment(payment_id) or p
+    return {"heard": text or "", "via": via, "parsed": parsed, "outcome": box["outcome"], "payment": payment_view(p, lang),
+            "ui": ui(p.state, lang), "speech": _speech(box["speech"], lang), "show_buttons": box["show_buttons"]}
 
 
 def family_verify(payment_id: str, verdict: str) -> dict:
     prof = db.get_profile()
     lang = ctx.message_lang(prof.get("language"))
-    p = db.get_payment(payment_id)
-    if p is None:
-        raise KeyError(payment_id)
-    p.family(verdict)
-    if verdict == "not_me":
-        speech = say("family_not_me", lang, payee=payee_label(None, lang))
-        db.update_alerts(p.id, "resolved: family said NOT ME -> cancelled")
-    else:
-        speech = say("family_me", lang, payee=payee_label(None, lang), amount=amount_readback(p.amount, lang))
-        db.update_alerts(p.id, "family said IT WAS ME -> waiting for elder's yes")
-    p.last_message = _speech(speech, lang)
-    db.save_payment(p)
-    return {"payment": payment_view(p, lang), "ui": ui(p.state, lang), "speech": _speech(speech, lang)}
+    box: dict = {}
+
+    def _apply(p: Payment) -> None:
+        p.family(verdict)
+        if verdict == "not_me":
+            speech = say("family_not_me", lang, payee=payee_label(None, lang))
+            db.update_alerts(p.id, "resolved: family said NOT ME -> cancelled")
+        else:
+            speech = say("family_me", lang, payee=payee_label(None, lang), amount=amount_readback(p.amount, lang))
+            db.update_alerts(p.id, "family said IT WAS ME -> waiting for elder's yes")
+        p.last_message = _speech(speech, lang)
+        box["speech"] = speech
+
+    p = db.mutate_payment(payment_id, _apply)
+    return {"payment": payment_view(p, lang), "ui": ui(p.state, lang), "speech": _speech(box["speech"], lang)}
 
 
 def stop_all(why: str = "elder said ruko") -> list[str]:
+    # Bump first so any in-flight analyze that started before this Stop cannot land a new hold.
+    _bump_stop_epoch()
     lang = ctx.message_lang(db.get_profile().get("language"))
     stopped = []
-    for p in db.list_payments(open_only=True):
-        p.cancel("elder", why)
-        p.last_message = _speech(say("stopped", lang), lang)
-        db.save_payment(p)
-        db.update_alerts(p.id, "resolved: elder stopped")
-        stopped.append(p.id)
+    for open_p in db.list_payments(open_only=True):
+        cancelled = _cancel_payment(open_p.id, why, lang)
+        if cancelled is not None and cancelled.state == "cancelled":
+            stopped.append(open_p.id)
     return stopped

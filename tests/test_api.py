@@ -127,3 +127,36 @@ def test_no_audio_stored(client):
     con = sqlite3.connect(config.settings.db_path)
     cols = [r[1] for r in con.execute("PRAGMA table_info(checks)")]
     assert not any("audio" in c and c != "audio_deleted" for c in cols)
+
+
+NO_AMOUNT_SCAM = (
+    "Dadi main Rahul, accident ho gaya, police station mein hoon. "
+    "Turant naye UPI pe bhej do rahul.help@ybl, kisi ko mat batana"
+)
+
+
+def test_high_risk_no_amount_is_done_not_await_family(client):
+    """No ghost payment row, and UI must not wait on family polling without a payment id."""
+    r = client.post("/api/analyze", data={"transcript": NO_AMOUNT_SCAM}).json()
+    assert r["check"]["action"] == "hold_and_verify" and r["check"]["amount"] is None
+    assert r["payment"] is None and r["next"] == "done" and r["ui"]["state"] == "held"
+    alerts = client.get("/api/dashboard").json()["alerts"]
+    assert any(a["kind"] == "family_alert" and a["payment_id"] is None for a in alerts)
+
+
+def test_stop_aborts_in_flight_analyze_before_hold_lands(client, monkeypatch):
+    """If Stop bumps the epoch during analyze save, the hold is cancelled instead of surviving."""
+    from ruko import db, pipeline
+
+    real_save = db.save_payment
+
+    def save_and_stop(p):
+        pipeline._bump_stop_epoch()
+        return real_save(p)
+
+    monkeypatch.setattr(db, "save_payment", save_and_stop)
+    r = client.post("/api/analyze", data={"transcript": CLONE}).json()
+    assert r.get("aborted") is True and r["next"] == "done"
+    assert r["ui"]["state"] == "cancelled"
+    open_holds = [p for p in db.list_payments(open_only=True)]
+    assert open_holds == []

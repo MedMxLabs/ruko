@@ -130,7 +130,8 @@ def transcribe(audio: np.ndarray, hint: str | None = None, detect: bool = True) 
     s = config.settings
     if s.asr_engine == "mock":
         return Transcript(text="", language=hint or "hi", language_prob=0.0, confidence=0.0, engine="mock")
-    if s.sarvam_api_key and s.asr_engine in ("sarvam", "whisper"):
+    # Only use Sarvam when explicitly selected; a leftover SARVAM_API_KEY must not override RUKO_ASR=whisper.
+    if s.asr_engine == "sarvam" and s.sarvam_api_key:
         try:
             return transcribe_sarvam(audio)
         except Exception as e:  # noqa: BLE001

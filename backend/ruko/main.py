@@ -5,6 +5,7 @@ import json
 import logging
 import threading
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -12,6 +13,8 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.requests import Request
 from starlette.types import ASGIApp, Receive, Scope, Send
 from pydantic import BaseModel
 
@@ -22,6 +25,9 @@ from .wallet import TransitionError
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("ruko")
+
+_models = {"asr": "not loaded", "spoof": "not loaded"}
+
 
 # Optional override so the EN ⇄ हिं UI toggle can ask for warnings / titles in that language
 # without changing the elder's spoken language (used as the ASR hint).
@@ -45,18 +51,6 @@ class UILangMiddleware:
             ctx.ui_lang.reset(token)
 
 
-app = FastAPI(title="Ruko API", version=__version__, description="Ruko. Pehle confirm karo. (Payment hold is SIMULATED.)")
-_models = {"asr": "not loaded", "spoof": "not loaded"}
-
-# The Android app (Capacitor) loads the UI from https://localhost and calls this API cross-origin.
-# No cookies or credentials are used, so a plain origin allow-list is enough. RUKO_CORS="*" allows any origin.
-_cors = [o.strip() for o in config.settings.cors_origins.split(",") if o.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=_cors, allow_methods=["GET", "POST"], allow_headers=["*"],
-                   allow_credentials=False)
-app.add_middleware(GZipMiddleware, minimum_size=1024)   # CSS/JS/SVG/JSON; audio and woff2 are already compressed
-app.add_middleware(UILangMiddleware)
-
-
 def _preload():
     try:
         if config.settings.asr_engine == "whisper":
@@ -70,11 +64,38 @@ def _preload():
     _models["spoof"] = "ready: " + st["model"] if st["loaded"] else f"heuristic ({st['error'] or 'disabled'})"
 
 
-@app.on_event("startup")
-def _startup():
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
     db.conn()
     if config.settings.preload_models:
         threading.Thread(target=_preload, daemon=True).start()
+    yield
+
+
+app = FastAPI(
+    title="Ruko API",
+    version=__version__,
+    description="Ruko. Pehle confirm karo. (Payment hold is SIMULATED.)",
+    lifespan=_lifespan,
+)
+
+class SecurityHeaders(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        r = await call_next(request)
+        r.headers.setdefault("X-Content-Type-Options", "nosniff")
+        r.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        r.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return r
+
+
+# The Android app (Capacitor) loads the UI from https://localhost and calls this API cross-origin.
+# No cookies or credentials are used, so a plain origin allow-list is enough. RUKO_CORS="*" allows any origin.
+_cors = [o.strip() for o in config.settings.cors_origins.split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=_cors, allow_methods=["GET", "POST"], allow_headers=["*"],
+                   allow_credentials=False)
+app.add_middleware(GZipMiddleware, minimum_size=1024)   # CSS/JS/SVG/JSON; audio and woff2 are already compressed
+app.add_middleware(UILangMiddleware)
+app.add_middleware(SecurityHeaders)
 
 
 # ------------------------------------------------------------------ helpers ----
@@ -212,21 +233,24 @@ def payment(body: PaymentIn):
             if not body.amount or body.amount <= 0:
                 raise HTTPException(400, "amount required")
             p = Payment(amount=body.amount, payee=body.payee or "Unknown", upi_id=body.upi_id)
+            db.save_payment(p)
         else:
-            p = db.get_payment(body.payment_id or "")
-            if p is None:
-                raise HTTPException(404, "payment not found")
-            if body.action == "hold":
-                p.hold("manual hold", actor="api")
-            elif body.action == "cancel":
-                p.cancel("api", "cancelled via API")
-            elif body.action == "release":
-                p._go("released", "api", "release via API")  # raises unless elder YES (+ family) already given
-            else:
-                raise HTTPException(400, "action must be create|hold|release|cancel")
+            def _apply(p: Payment) -> None:
+                if body.action == "hold":
+                    p.hold("manual hold", actor="api")
+                elif body.action == "cancel":
+                    p.cancel("api", "cancelled via API")
+                elif body.action == "release":
+                    p._go("released", "api", "release via API")  # raises unless elder YES (+ family) already given
+                else:
+                    raise HTTPException(400, "action must be create|hold|release|cancel")
+
+            try:
+                p = db.mutate_payment(body.payment_id or "", _apply)
+            except KeyError as e:
+                raise HTTPException(404, "payment not found") from e
     except TransitionError as e:
         raise HTTPException(409, str(e)) from e
-    db.save_payment(p)
     return {"payment": pipeline.payment_view(p, lang), "simulated": True}
 
 

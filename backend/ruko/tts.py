@@ -6,6 +6,7 @@ import asyncio
 import base64
 import hashlib
 import logging
+import re
 from pathlib import Path
 
 from . import config
@@ -13,6 +14,7 @@ from . import config
 log = logging.getLogger("ruko.tts")
 EDGE_VOICES = {"hi": "hi-IN-SwaraNeural", "en": "en-IN-NeerjaNeural", "ta": "ta-IN-PallaviNeural",
                "bn": "bn-IN-TanishaaNeural", "mr": "mr-IN-AarohiNeural"}
+_SSML = re.compile(r"<[^>]+>")
 
 
 def _cache_path(text: str, lang: str, engine: str) -> Path:
@@ -20,6 +22,11 @@ def _cache_path(text: str, lang: str, engine: str) -> Path:
     d = Path(config.settings.db_path).parent / "tts_cache"
     d.mkdir(parents=True, exist_ok=True)
     return d / f"{h}.mp3"
+
+
+def _plain(text: str) -> str:
+    """Strip SSML/XML so edge-tts / Sarvam cannot be steered via markup in /api/tts."""
+    return _SSML.sub("", text).strip()
 
 
 async def _edge(text: str, lang: str, out: Path) -> None:
@@ -30,14 +37,15 @@ async def _edge(text: str, lang: str, out: Path) -> None:
 
 def synthesize(text: str, lang: str = "hi") -> bytes | None:
     s = config.settings
-    engine = "sarvam" if s.sarvam_api_key and s.tts_engine in ("sarvam", "edge") else s.tts_engine
-    if engine == "off" or not text.strip():
+    engine = "sarvam" if s.sarvam_api_key and s.tts_engine == "sarvam" else (s.tts_engine if s.tts_engine != "sarvam" else "edge")
+    text = _plain(text)
+    if engine == "off" or not text:
         return None
     path = _cache_path(text, lang, engine)
     if path.exists() and path.stat().st_size > 0:
         return path.read_bytes()
     try:
-        if engine == "sarvam":
+        if engine == "sarvam" and s.sarvam_api_key:
             import httpx
 
             r = httpx.post("https://api.sarvam.ai/text-to-speech",
@@ -46,7 +54,8 @@ def synthesize(text: str, lang: str = "hi") -> bytes | None:
                            timeout=30)
             r.raise_for_status()
             data = base64.b64decode(r.json()["audios"][0])
-            path.with_suffix(".wav").write_bytes(data)
+            # Cache under the same path synthesize() checks (`.mp3` name is just a key; body may be wav).
+            path.write_bytes(data)
             return data
         if engine == "edge":
             asyncio.run(asyncio.wait_for(_edge(text, lang, path), timeout=15))

@@ -1,5 +1,7 @@
 # Runtime (all open source; no API keys needed)
-fastapi>=0.110
+# fastapi 0.165+ needs starlette>=1.6 (older fastapi + starlette 1.x breaks Router on_startup)
+fastapi>=0.165
+starlette>=1.6
 uvicorn[standard]>=0.29
 python-multipart>=0.0.9
 httpx>=0.27

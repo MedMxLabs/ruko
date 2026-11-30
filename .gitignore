@@ -1,4 +1,5 @@
 .venv/
+.audit-venv/
 venv/
 __pycache__/
 *.pyc

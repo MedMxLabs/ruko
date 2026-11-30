@@ -235,7 +235,9 @@ async function contactFrom(fields) {
     pendingContact = r; $("contactConfirm").classList.add("on");
     const ans = await listenYesNo();
     // a button tap may have answered while we were listening: only act if this question is still open
-    if (ans === "yes" && ask === contactAsk && $("s-contact").classList.contains("on")) saveContact();
+    if (ask !== contactAsk || !$("s-contact").classList.contains("on")) return;
+    if (ans === "yes") saveContact();
+    else if (ans === "no") { contactAsk++; stopListening(); $("contactConfirm").classList.remove("on"); speak({ text: t("contact.retrySpeech"), lang: uiLang() }); }
   }
 }
 async function saveContact(name, phone, upi) {
@@ -294,19 +296,22 @@ const Stage = {
   },
 };
 
+let analyzeGen = 0;
 async function analyze(fields) {
+  const gen = ++analyzeGen;
   stopListening();
   clearTimers(); show("s-busy"); Stage.start();
-  const lang = (profile && profile.language) || "hi";
   $("busySay").textContent = t("busy.say");
   speak({ text: t("busy.say"), lang: uiLang() });
   let r;
   try { r = await postForm("/api/analyze", fields); }
   catch (e) { r = { status: "error", ui: { color: "red", icon: "hand", title: t("status.error"), state: "error" }, speech: { text: t("status.errorSpeech"), lang: uiLang() }, next: "done", check: null }; }
+  if (gen !== analyzeGen) return r; // Stop / a newer analyze already owns the UI
   await Stage.finish(r);
+  if (gen !== analyzeGen) return r;
   current = { payment: r.payment, check: r.check, next: r.next };
   await transition(() => renderResult(r));
-  await speak(r.speech);
+  if (gen === analyzeGen) await speak(r.speech);
   return r;
 }
 
@@ -448,21 +453,26 @@ async function runDemo(s) {
   stopListening();
   Viz.ensure();
   demoMode = s.id.startsWith("genuine") ? "genuine" : (s.id.startsWith("clone") || s.id.startsWith("digital")) ? "clone" : "noisy";
+  const genAtStart = analyzeGen; // Stop during sample playback bumps this — skip the later analyze
   show("s-busy"); Stage.reset(); $("busySay").textContent = t("busy.demoPlay");
   await playFile(`samples/${s.file}`);
+  if (analyzeGen !== genAtStart) { demoMode = null; return; }
   const r = await analyze({ sample: s.file, source: "demo" });
+  if (!r || r.aborted || analyzeGen !== genAtStart + 1) { demoMode = null; return; }
   if (demoMode === "genuine" && r.next === "await_reply") {
     await sleep(800); $("replyHeard").hidden = false; $("replyHeard").textContent = t("status.demoHaan");
     await playFile("samples/elder_haan.ogg");
     const blob = await (await fetch("samples/elder_haan.ogg")).blob();
     await sendReply({ blob });
-  } else if (demoMode === "clone" && r.next === "await_family") {
+  } else if (demoMode === "clone" && r.next === "await_family" && r.payment && r.payment.id) {
     $("familyText").textContent = t("status.demoFamily");
     await sleep(Q.has("fast") ? 500 : 4000);
+    if (analyzeGen !== genAtStart + 1) { demoMode = null; return; }
     const p = await api(`/api/payments/${r.payment.id}`);
     if (!p.payment.family_verdict && p.payment.state !== "cancelled") await postJSON("/api/verify", { payment_id: r.payment.id, verdict: "not_me" });
   } else if (demoMode === "noisy" && r.next === "retry") {
     await sleep(800);
+    if (analyzeGen !== genAtStart + 1) { demoMode = null; return; }
     await analyze({ sample: s.file, source: "demo-retry" });
   }
   demoMode = null;
@@ -477,8 +487,8 @@ async function saveSettings() {
   const url = $("apiBase").value.trim().replace(/\/+$/, "");
   $("apiStatus").className = "ok-line"; $("apiStatus").textContent = t("settings.testing");
   try {
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
-    const r = await fetch(url + "/api/health", { signal: ctl.signal }); clearTimeout(t);
+    const ctl = new AbortController(); const abortTimer = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(url + "/api/health", { signal: ctl.signal }); clearTimeout(abortTimer);
     if (!r.ok) throw new Error("HTTP " + r.status);
     const h = await r.json();
     if (url) localStorage.setItem("ruko.api", url); else localStorage.removeItem("ruko.api");
@@ -509,9 +519,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ans === "yes") giveConsent(true); else if (ans === "no") giveConsent(false);
   };
   document.querySelector('[data-listen="lang"]').onclick = async (e) => {
-    const r = await listenOnce(e.currentTarget, 4); const t = (r.text || "").toLowerCase();
+    const r = await listenOnce(e.currentTarget, 4); const heard = (r.text || "").toLowerCase();
     $("langHeard").hidden = false; $("langHeard").textContent = t("setupLang.heard", { text: r.text || "(audio)" });
-    for (const [code, words] of Object.entries(LANG_WORDS)) if (words.some((w) => t.includes(w))) return chooseLang(code);
+    for (const [code, words] of Object.entries(LANG_WORDS)) if (words.some((w) => heard.includes(w))) return chooseLang(code);
     speak({ text: t("setupLang.retry"), lang: uiLang() });
   };
   document.querySelector('[data-listen="contact"]').onclick = async (e) => {
@@ -533,7 +543,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("apiSave").onclick = saveSettings;
   $("settingsBack").onclick = () => (profile ? show("s-home") : boot());
   $("stopBtn").onclick = async () => {
-    clearTimers();
+    analyzeGen++; // drop any in-flight analyze UI update
+    clearTimers(); Stage.reset();
     let r; try { r = await api("/api/stop", { method: "POST" }); } catch (e) { toast(t("settings.unreachable")); return; }
     current.next = "done"; await transition(() => renderResult({ ui: r.ui, speech: r.speech, check: current.check, payment: null, next: "done" })); speak(r.speech);
   };
