@@ -1,0 +1,43 @@
+[
+  {
+    "id": "genuine_500",
+    "file": "genuine_500.ogg",
+    "title": "असली जैसा: ₹500 किताबों के लिए",
+    "title_en": "Genuine-style ₹500 request",
+    "expect": "low/medium risk -> elder says haan -> released",
+    "text": "दादी, मैं राहुल बोल रहा हूँ। कल कॉलेज की किताबों के लिए पाँच सौ रुपये चाहिए। मेरे वाले यूपीआई पर ही भेज देना, कोई जल्दी नहीं है। शाम को फ़ोन करूँगा।",
+    "synthetic": true,
+    "label": "SYNTHETIC TEST SAMPLE (machine-generated TTS, not a real person)"
+  },
+  {
+    "id": "clone_20000",
+    "file": "clone_20000.ogg",
+    "title": "नकली आवाज़: ₹20,000 इमरजेंसी",
+    "title_en": "Cloned-voice ₹20,000 emergency",
+    "expect": "high risk -> HELD -> family callback -> 'Maine nahi bheja' -> CANCELLED",
+    "text": "दादी, मैं राहुल। मेरा एक्सीडेंट हो गया है, मैं पुलिस स्टेशन में हूँ। तुरंत बीस हज़ार रुपये इस नए यूपीआई पर भेज दो, rahul dot help at y b l. किसी को मत बताना, बहुत अर्जेंट है।",
+    "synthetic": true,
+    "label": "SYNTHETIC TEST SAMPLE (machine-generated TTS, not a real person)"
+  },
+  {
+    "id": "noisy_unclear",
+    "file": "noisy_unclear.ogg",
+    "title": "शोर वाला, साफ़ नहीं",
+    "title_en": "Noisy, unclear note",
+    "expect": "ASR confidence low -> 'Awaaz saaf nahi aayi, dobara boliye' -> after 2 tries: big tick/cross",
+    "text": "हाँ दादी, वो जो बोला था ना, वो भेज देना, बाद में बात करते हैं।",
+    "noise_snr_db": -9,
+    "synthetic": true,
+    "label": "SYNTHETIC TEST SAMPLE (machine-generated TTS, not a real person)"
+  },
+  {
+    "id": "digital_arrest_1lakh",
+    "file": "digital_arrest_1lakh.ogg",
+    "title": "डिजिटल अरेस्ट: ₹1,00,000 (CBI)",
+    "title_en": "Digital-arrest scam, ₹1,00,000 'CBI officer'",
+    "expect": "authority + money + urgency + secrecy -> HIGH, never 'surakshit'",
+    "text": "नमस्ते, मैं सीबीआई से इंस्पेक्टर शर्मा बोल रहा हूँ। आपके आधार कार्ड पर मनी लॉन्ड्रिंग का केस है और आप डिजिटल अरेस्ट में हैं। किसी को भी मत बताइए। वेरिफिकेशन के लिए एक लाख रुपये तुरंत इस यूपीआई पर भेजिए, rajesh dot verma at y b l.",
+    "synthetic": true,
+    "label": "SYNTHETIC TEST SAMPLE (machine-generated TTS, not a real person)"
+  }
+]

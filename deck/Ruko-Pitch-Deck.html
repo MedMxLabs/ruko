@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ruko — Pitch Deck — India Runs on Voice, Round 2</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+:root{
+  --ink:#14141F; --muted:#5D5D70; --faint:#9A9AAE; --line:#E6E6EE; --wash:#F6F6FA;
+  --accent:#5348E8; --accent-deep:#3D36C4; --accent-wash:#EEEBFF;
+  --red:#D92D20; --red-wash:#FDECEA; --green:#12805C; --green-wash:#E6F4EE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Inter","Noto Sans Devanagari",sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hi{font-family:"Inter","Noto Sans Devanagari",sans-serif}
+.slide{width:1280px;height:720px;padding:64px 80px 56px;position:relative;overflow:hidden;page-break-after:always;break-after:page;display:flex;flex-direction:column}
+.slide:last-child{page-break-after:auto;break-after:auto}
+.kicker{font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+h1{font-size:76px;font-weight:700;letter-spacing:-.03em;line-height:1.02}
+h2{font-size:44px;font-weight:700;letter-spacing:-.025em;line-height:1.1;max-width:1050px}
+h3{font-size:21px;font-weight:650;letter-spacing:-.01em;margin-bottom:8px}
+p,li{font-size:19px;line-height:1.5;color:var(--muted)}
+.lede{font-size:23px;line-height:1.45;color:var(--muted);max-width:980px;margin-top:18px}
+.foot{position:absolute;left:80px;right:80px;bottom:28px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--faint)}
+.src{position:absolute;left:80px;right:80px;bottom:50px;font-size:12.5px;line-height:1.45;color:var(--faint)}
+.grid{display:grid;gap:28px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{border:1px solid var(--line);border-radius:18px;padding:26px 28px;background:#fff}
+.card.wash{background:var(--wash);border-color:transparent}
+.num{font-size:58px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.num.accent{color:var(--accent)}.num.red{color:var(--red)}
+.numlabel{font-size:17px;line-height:1.45;color:var(--muted);margin-top:12px}
+.pill{display:inline-block;font-size:14px;font-weight:650;padding:5px 12px;border-radius:999px;letter-spacing:.02em}
+.pill.red{background:var(--red-wash);color:var(--red)}.pill.green{background:var(--green-wash);color:var(--green)}.pill.accent{background:var(--accent-wash);color:var(--accent-deep)}
+table{border-collapse:collapse;width:100%}
+th{font-size:13.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:600;text-align:left;padding:0 14px 12px 0;border-bottom:1px solid var(--line)}
+td{font-size:17px;line-height:1.4;color:var(--ink);padding:13px 14px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.m{color:var(--muted)}
+.mt-s{margin-top:22px}.mt{margin-top:40px}.mt-l{margin-top:56px}
+.step{display:flex;gap:18px;align-items:flex-start}
+.dot{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent-wash);color:var(--accent-deep);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.dot.red{background:var(--red-wash);color:var(--red)}.dot.green{background:var(--green-wash);color:var(--green)}
+ul.clean{list-style:none}ul.clean li{padding-left:22px;position:relative;margin-bottom:10px}
+ul.clean li:before{content:"";position:absolute;left:0;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.bubble{border-radius:16px;padding:14px 18px;font-size:18px;line-height:1.45;max-width:520px}
+.b-elder{background:var(--wash);color:var(--ink);align-self:flex-start}
+.b-ruko{background:var(--accent-wash);color:var(--accent-deep);align-self:flex-end}
+.b-hold{background:var(--red-wash);color:var(--red);align-self:flex-end}
+.b-safe{background:var(--green-wash);color:var(--green);align-self:flex-end}
+.who{font-size:12.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;opacity:.75;display:block;margin-bottom:3px;font-family:Inter,sans-serif}
+.chat{display:flex;flex-direction:column;gap:12px}
+.formula{font-size:30px;font-weight:650;letter-spacing:-.01em;color:var(--ink)}
+.formula b{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide" style="justify-content:center">
+  <div class="kicker">Scaler x Wispr Flow · India Runs on Voice · Round 2 · Everyday access for all</div>
+  <h1>Ruko.</h1>
+  <h1 style="color:var(--accent)">Pehle confirm karo.</h1>
+  <p class="lede" style="margin-top:30px">A voice-first guard that stops AI voice-clone payment scams before an elderly parent or grandparent sends the money. The elder only has to speak, in Hindi, English or Hinglish.</p>
+  <p style="margin-top:44px;font-size:18px;color:var(--ink)"><b>Arnav Singh</b> <span style="color:var(--muted)">· Founder &amp; CEO, MedMx Labs · Cybersecurity researcher</span></p>
+  <div class="foot"><span>Ruko pitch deck · 30 November 2026</span><span>1</span></div>
+</section>
+
+<!-- 2. Problem story -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h2>Dadi gets a voice note from her grandson. It is not her grandson.</h2>
+  <div class="grid g2 mt" style="grid-template-columns:1.1fr 1fr;align-items:start">
+    <div>
+      <div class="card wash">
+        <p style="color:var(--ink);font-size:20px" class="hi">"Dadi, accident ho gaya, turant 20,000 naye UPI pe bhej do, kisi ko mat batana."</p>
+        <p style="margin-top:10px;font-size:16px">A WhatsApp voice note, in a voice cloned from a few seconds of his public videos.</p>
+      </div>
+      <ul class="clean mt-s">
+        <li>The voice sounds right, so the usual advice ("check if it sounds odd") fails.</li>
+        <li>The note asks for speed and secrecy, so she does not call anyone first.</li>
+        <li>The money goes to a new UPI ID and is gone in seconds.</li>
+      </ul>
+    </div>
+    <div class="grid" style="gap:20px">
+      <div class="card"><div class="num red">47%</div><div class="numlabel">of Indian adults surveyed had faced an AI voice scam or knew someone who had, almost double the global average of 25%.</div></div>
+      <div class="card"><div class="num">83%</div><div class="numlabel">of Indian victims lost money; 48% of those lost more than Rs 50,000. 69% said they could not tell, or did not know if they could tell, an AI voice from a real one.</div></div>
+    </div>
+  </div>
+  <div class="src">Source: McAfee, "Beware the Artificial Impostor", May 2023 (online survey of 7,054 adults, 1,010 in India, April 2023).</div>
+  <div class="foot"><span>Ruko</span><span>2</span></div>
+</section>
+
+<!-- 3. Scale -->
+<section class="slide">
+  <div class="kicker">How big it is</div>
+  <h2>Cyber fraud losses reported in India tripled in one year.</h2>
+  <div class="grid g3 mt-l">
+    <div><div class="num red">Rs 22,845 cr</div><div class="numlabel">lost by citizens to cyber fraud in 2024, up from Rs 7,465 crore in 2023 (I4C, NCRP and CFCFRMS).</div></div>
+    <div><div class="num">36.37 lakh</div><div class="numlabel">financial fraud complaints in 2024 across NCRP and CFCFRMS, against 24.43 lakh in 2023.</div></div>
+    <div><div class="num">1,23,672</div><div class="numlabel">"digital arrest" scams and related cases on NCRP in 2024, with Rs 1,935.51 crore defrauded. In 2022 it was 39,925 cases and Rs 91.14 crore.</div></div>
+  </div>
+  <p class="lede mt-l" style="color:var(--ink)">Most of this money moves over UPI, which handled 25.47 billion transactions worth Rs 31.53 lakh crore in October 2026 alone. Payments are instant, so the only good moment to stop a scam is before the elder presses send.</p>
+  <div class="src">Sources: MHA reply, Lok Sabha Unstarred Q. 344, 22 July 2025; MHA reply, Rajya Sabha, 12 March 2025 (reported by PTI); NPCI UPI Product Statistics, October 2026.</div>
+  <div class="foot"><span>Ruko</span><span>3</span></div>
+</section>
+
+<!-- 4. Solution -->
+<section class="slide">
+  <div class="kicker">The solution</div>
+  <h2>Forward the note to Ruko. It listens, checks, and holds the money if it smells wrong.</h2>
+  <div class="grid g3 mt" style="row-gap:30px">
+    <div class="step"><div class="dot">1</div><div><h3>Listen</h3><p>The elder forwards or plays the voice note and talks to Ruko. Speech is transcribed in Hindi, English or Hinglish.</p></div></div>
+    <div class="step"><div class="dot">2</div><div><h3>Check the voice</h3><p>A clone detector scores how synthetic the voice sounds, and re-checks after Opus re-encoding, the codec WhatsApp uses.</p></div></div>
+    <div class="step"><div class="dot">3</div><div><h3>Check the words</h3><p>Scores urgency, secrecy, authority, OTP or PIN requests and the "digital arrest" pattern. Pulls out amount, UPI ID and payee.</p></div></div>
+    <div class="step"><div class="dot">4</div><div><h3>Check the payee</h3><p>Compares the payee with the family contacts saved at setup. A new UPI ID raises the risk.</p></div></div>
+    <div class="step"><div class="dot red">5</div><div><h3 style="color:var(--red)">Hold and warn</h3><p>If risk is high, the UPI payment is held, a warning is spoken in Hindi, and a callback goes to the family member's saved number.</p></div></div>
+    <div class="step"><div class="dot green">6</div><div><h3 style="color:var(--green)">Family confirms</h3><p>A relative taps Approve or Block on the /family dashboard, or answers by voice ("haan"). Only then does the money move.</p></div></div>
+  </div>
+  <p class="mt-s" style="color:var(--ink)">Ruko only says <span class="hi">"आप सुरक्षित हैं"</span> (you are safe) when the risk is truly low or the family has confirmed.</p>
+  <div class="foot"><span>Ruko</span><span>4</span></div>
+</section>
+
+<!-- 5. Voice-first -->
+<section class="slide">
+  <div class="kicker">Voice-first, not voice-added</div>
+  <h2>The elder never has to type or read.</h2>
+  <div class="grid g2 mt" style="grid-template-columns:1fr 1.05fr;gap:56px">
+    <div>
+      <ul class="clean">
+        <li><b style="color:var(--ink)">Speak to start.</b> Play or forward the note, or just say what happened.</li>
+        <li><b style="color:var(--ink)">Hear it back.</b> Ruko repeats the amount and the payee before it does anything.</li>
+        <li><b style="color:var(--ink)">Answer by voice.</b> <span class="hi">"haan", "nahi", "ruko"</span>. Saying <span class="hi">"ruko"</span> or "cancel karo" stops everything at any time.</li>
+        <li><b style="color:var(--ink)">Hear the result.</b> Warnings and confirmations are spoken, with large buttons as a backup when audio is unclear.</li>
+        <li><b style="color:var(--ink)">Family by voice too.</b> The relative can confirm with "haan" on the callback.</li>
+      </ul>
+    </div>
+    <div class="chat">
+      <div class="bubble b-elder"><span class="who">Elder, plays the note</span><span class="hi">"Dadi, accident ho gaya, turant 20,000 bhej do..."</span></div>
+      <div class="bubble b-hold hi"><span class="who">Ruko, spoken</span>रुको! यह आवाज़ नकली हो सकती है। इसमें ₹20,000 तुरंत माँगे गए हैं। पैसा रोक दिया गया है। मैं राहुल को उनके असली नंबर पर कॉल कर रहा हूँ।</div>
+      <div class="bubble b-elder" style="font-size:16px"><span class="who">Family dashboard</span>Rahul taps "Maine nahi bheja" (I did not send it).</div>
+      <div class="bubble b-safe hi"><span class="who">Ruko, spoken</span>राहुल ठीक हैं, उन्होंने यह मैसेज नहीं भेजा। पैसा नहीं गया। आप सुरक्षित हैं।</div>
+    </div>
+  </div>
+  <div class="foot"><span>Spoken lines are the app's own Hindi prompts. The callback is simulated in this build.</span><span>5</span></div>
+</section>
+
+<!-- 6. Risk -->
+<section class="slide">
+  <div class="kicker">How Ruko decides</div>
+  <h2>One simple score, with floors that a clever voice cannot talk its way past.</h2>
+  <div class="card wash mt-s" style="padding:24px 30px">
+    <div class="formula">Risk = <b>0.4</b> x clone + <b>0.4</b> x scam language + <b>0.2</b> x new payee</div>
+    <p style="margin-top:8px">Above 0.6 is HIGH and the payment is held. Safety floor: authority plus money plus urgency or secrecy is always HIGH, whatever the clone score says.</p>
+  </div>
+  <table class="mt">
+    <tr><th style="width:44%">Tested request</th><th>Risk</th><th>Level</th><th>What Ruko did</th></tr>
+    <tr><td>Genuine Rs 500 request from a saved contact</td><td>0.304</td><td><span class="pill green">LOW</span></td><td class="m">Read back amount and payee, released after "haan"</td></tr>
+    <tr><td>Cloned voice asking for Rs 20,000 to a new UPI ID</td><td>0.938</td><td><span class="pill red">HIGH</span></td><td class="m">Held, spoke warning, started family callback</td></tr>
+    <tr><td>"Digital arrest" scam demanding Rs 1,00,000</td><td>0.767</td><td><span class="pill red">HIGH</span></td><td class="m">Held, spoke warning, started family callback</td></tr>
+  </table>
+  <div class="foot"><span>Results from Ruko's own test runs</span><span>6</span></div>
+</section>
+
+<!-- 7. Who it's for -->
+<section class="slide">
+  <div class="kicker">Who it is for</div>
+  <h2>Two people use Ruko: the elder who speaks, and the child who sets it up.</h2>
+  <div class="grid g2 mt-s" style="gap:40px">
+    <div class="card">
+      <span class="pill accent">User</span>
+      <h3 class="mt-s">Elders who pay by phone</h3>
+      <p>People over 60 who use WhatsApp and UPI, are more comfortable speaking than typing, and are the people scammers pretend to be grandchildren for. Hindi-first, with English and Hinglish.</p>
+    </div>
+    <div class="card">
+      <span class="pill accent">Buyer and safety net</span>
+      <h3 class="mt-s">Their adult children</h3>
+      <p>They install Ruko, save the real family numbers, and answer the callback on the /family dashboard. They are the ones who worry, and the ones who pay.</p>
+    </div>
+  </div>
+  <div class="grid g3 mt-s">
+    <div><div class="num accent">149 million</div><div class="numlabel">Indians aged 60 and above in 2022, about 10.5% of the population.</div></div>
+    <div><div class="num accent">347 million</div><div class="numlabel">projected by 2050, when one in five Indians (20.8%) will be over 60.</div></div>
+    <div><div class="num accent">25.47 billion</div><div class="numlabel">UPI transactions in October 2026, up 23% on a year earlier.</div></div>
+  </div>
+  <div class="src">Sources: IIPS and UNFPA, India Ageing Report 2023; NPCI UPI Product Statistics, October 2026. We do not yet have a verified count of 60+ UPI users, so we do not claim one.</div>
+  <div class="foot"><span>Ruko</span><span>7</span></div>
+</section>
+
+<!-- 8. Dependencies -->
+<section class="slide">
+  <div class="kicker">What it depends on</div>
+  <h2>Every part is open source and self-hosted. No paid API key is needed to run it.</h2>
+  <table class="mt-s">
+    <tr><th style="width:18%">Job</th><th style="width:36%">What we use</th><th>If it gets costly or stops working</th></tr>
+    <tr><td>Speech to text</td><td>faster-whisper small, on our own server</td><td class="m">Open weights, cached locally. No per-minute fee to rise.</td></tr>
+    <tr><td>Clone check</td><td>mo-thecreator/Deepfake-audio-detection, re-checked after Opus re-encode</td><td class="m">Swappable module. It is treated as a weak signal, so the family callback still protects the elder if it fails.</td></tr>
+    <tr><td>Scam scoring</td><td>Rules and keywords in Hindi, Hinglish, English. Groq or Ollama LLM optional</td><td class="m">The rules engine runs offline. The LLM is an add-on; if it is down or costly, Ruko keeps working without it.</td></tr>
+    <tr><td>Spoken replies</td><td>edge-tts</td><td class="m">Falls back to the browser's built-in speech.</td></tr>
+    <tr><td>App and backend</td><td>FastAPI, SQLite, PWA web app, Capacitor Android app, Docker Compose</td><td class="m">Runs on one small machine with one command. No cloud lock-in.</td></tr>
+    <tr><td>Real payment hold</td><td>Not yet: simulated with a mock UPI wallet</td><td class="m">Needs a bank, UPI app or payment partner. This is the one outside dependency we still have to win.</td></tr>
+  </table>
+  <div class="foot"><span>Ruko</span><span>8</span></div>
+</section>
+
+<!-- 9. Built and tested -->
+<section class="slide">
+  <div class="kicker">Built and tested</div>
+  <h2>A working product, not a mock-up.</h2>
+  <div class="grid g4 mt">
+    <div><div class="num accent">155</div><div class="numlabel">automated tests passing</div></div>
+    <div><div class="num accent">30/30</div><div class="numlabel">live end-to-end checks passing</div></div>
+    <div><div class="num accent">100</div><div class="numlabel">Lighthouse accessibility score</div></div>
+    <div><div class="num accent">2</div><div class="numlabel">UI languages, Hindi and English, with light and dark themes</div></div>
+  </div>
+  <div class="grid g2 mt-l" style="gap:40px">
+    <div>
+      <h3>What ships today</h3>
+      <ul class="clean mt-s">
+        <li>Elder app at /, family dashboard at /family</li>
+        <li>Installable PWA and a Capacitor Android app</li>
+        <li>One-command start with Docker Compose</li>
+        <li>Voice audio deleted after each check; only text and scores are kept</li>
+      </ul>
+    </div>
+    <div class="card wash">
+      <h3>Built with Wispr Flow</h3>
+      <p>Arnav dictated the prompts, documentation and app copy for Ruko with Wispr Flow voice typing. A product about speaking instead of typing was itself built mostly by speaking.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Ruko</span><span>9</span></div>
+</section>
+
+<!-- 10. Honest limits -->
+<section class="slide">
+  <div class="kicker">What Ruko does not do yet</div>
+  <h2>We would rather tell you the limits than have you find them.</h2>
+  <div class="grid g2 mt" style="gap:40px">
+    <div class="card" style="border-color:#F5C6C1">
+      <span class="pill red">Limit</span>
+      <h3 class="mt-s">The hold and the callback are simulated</h3>
+      <p>The demo uses a mock UPI wallet and a simulated phone call. A real hold needs a bank, UPI app or payment service provider to call Ruko before a payment goes through.</p>
+    </div>
+    <div class="card" style="border-color:#F5C6C1">
+      <span class="pill red">Limit</span>
+      <h3 class="mt-s">Clone detection is a weak signal</h3>
+      <p>Voice clones improve fast and detectors fall behind. So Ruko never relies on it alone: scam language, the new-payee check and the safety floors still hold a risky payment.</p>
+    </div>
+  </div>
+  <div class="card wash mt">
+    <h3>The real safety net is the family callback</h3>
+    <p>Whatever the scores say, a large or unusual request goes to a person the elder trusts, on a number saved in advance, not the number or name heard in the voice note.</p>
+  </div>
+  <div class="foot"><span>Ruko</span><span>10</span></div>
+</section>
+
+<!-- 11. Launch -->
+<section class="slide">
+  <div class="kicker">Launch plan</div>
+  <h2>Reach the children first, start in the Hindi belt, then plug into payments.</h2>
+  <div class="grid g3 mt-s" style="gap:32px">
+    <div class="card">
+      <span class="pill accent">Step 1 · First users</span>
+      <h3 class="mt-s">Families</h3>
+      <ul class="clean mt-s">
+        <li>Adult children set it up for parents in a few minutes</li>
+        <li>WhatsApp-first: share a link, forward a note</li>
+        <li>Hindi belt first, where voice notes are common and the Hindi prompts are ready</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="pill accent">Step 2 · Communities</span>
+      <h3 class="mt-s">Where elders already gather</h3>
+      <ul class="clean mt-s">
+        <li>Resident welfare associations</li>
+        <li>Senior-citizen groups and clubs</li>
+        <li>Cyber-cell awareness drives, next to the 1930 helpline message</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="pill accent">Step 3 · Grow</span>
+      <h3 class="mt-s">Partners who move money</h3>
+      <ul class="clean mt-s">
+        <li>Banks and UPI apps, to turn the simulated hold into a real one</li>
+        <li>More Indian languages after Hindi</li>
+      </ul>
+    </div>
+  </div>
+  <p class="mt-s" style="color:var(--ink)">What we will measure first: families set up, notes checked, scams held, and how often a held payment was confirmed safe.</p>
+  <div class="foot"><span>Ruko</span><span>11</span></div>
+</section>
+
+<!-- 12. Team + close -->
+<section class="slide" style="justify-content:center">
+  <div class="kicker">Team</div>
+  <h2>Arnav Singh</h2>
+  <p class="lede" style="margin-top:10px">Founder &amp; CEO of MedMx Labs and a cybersecurity researcher. Designed, built and tested Ruko end to end for this hackathon.</p>
+  <div style="height:1px;background:var(--line);margin:56px 0 44px"></div>
+  <h1 style="font-size:60px">Ruko. <span style="color:var(--accent)">Pehle confirm karo.</span></h1>
+  <p class="lede">When a voice asks for money, the elder speaks, Ruko checks, and the family confirms. Nothing leaves the account until then.</p>
+  <div class="foot"><span>Ruko</span><span>12</span></div>
+</section>
+
+<!-- 13. Sources -->
+<section class="slide">
+  <div class="kicker">Sources</div>
+  <h2>Every outside number in this deck</h2>
+  <table class="mt-s">
+    <tr><th style="width:36%">Figure</th><th>Source</th></tr>
+    <tr><td>Rs 22,845.73 crore lost in 2024; 36.37 lakh financial fraud complaints; Rs 7,465.18 crore in 2023</td><td class="m">Ministry of Home Affairs, reply to Lok Sabha Unstarred Question No. 344, 22 July 2025 (I4C, NCRP and CFCFRMS data). sansad.in/getFile/lsapps/loksabhaquestions/annex/185/AU344_PAfnK3.pdf</td></tr>
+    <tr><td>1,23,672 digital arrest and related cases, Rs 1,935.51 crore, in 2024</td><td class="m">MHA written reply in Rajya Sabha, 12 March 2025, reported by PTI. ptinews.com/story/national/digital-arrests-cyber-crimes-tripled-during-2022-24-defrauded-amount-jumped-21-times-govt/2369315</td></tr>
+    <tr><td>47% faced or know an AI voice scam; 83% of victims lost money; 48% lost over Rs 50,000; 69% cannot tell</td><td class="m">McAfee, "Beware the Artificial Impostor", May 2023, and its India findings (Business Standard, 2 May 2023). mcafee.com/content/dam/consumer/en-us/resources/cybersecurity/artificial-intelligence/rp-beware-the-artificial-impostor-report.pdf</td></tr>
+    <tr><td>149 million aged 60+ in 2022; 347 million and 20.8% by 2050</td><td class="m">IIPS and UNFPA, India Ageing Report 2023. india.unfpa.org/sites/default/files/pub-pdf/20230926_india_ageing_report_2023_web_version_.pdf</td></tr>
+    <tr><td>25.47 billion UPI transactions, Rs 31.53 lakh crore, October 2026; 23% year on year</td><td class="m">NPCI, UPI Product Statistics. npci.org.in/product/upi/product-statistics/ ; year-on-year growth as reported by Mint, 1 November 2026</td></tr>
+  </table>
+  <div class="foot"><span>Product results (risk scores, tests, Lighthouse) come from Ruko's own test runs.</span><span>13</span></div>
+</section>
+
+</body>
+</html>

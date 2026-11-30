@@ -1,0 +1,15 @@
+{
+  "appId": "in.ruko.app",
+  "appName": "Ruko",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true,
+    "backgroundColor": "#F7F7F8"
+  }
+}

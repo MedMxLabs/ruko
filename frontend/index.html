@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F7F8">
+<meta name="description" content="Ruko: पैसे माँगने वाले voice note को पहले जाँचो। A voice-first guard for elders against cloned-voice payment scams.">
+<meta name="view-transition" content="same-origin">
+<title>Ruko · पहले कन्फ़र्म करो</title>
+<script>(function(){try{var r=document.documentElement,q=new URLSearchParams(location.search),t=localStorage.getItem("ruko.theme");if(q.get("theme")==="dark"||q.get("theme")==="light")t=q.get("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";r.setAttribute("data-theme",t);r.style.colorScheme=t;var l=localStorage.getItem("ruko.uiLang");if(q.get("ui")==="en"||q.get("ui")==="hi")l=q.get("ui");if(l!=="en"&&l!=="hi")l="hi";r.lang=l;r.setAttribute("data-lang",l);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0B0B0D":"#F7F7F8");}catch(e){}})();</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-sans-deva.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip.app">सीधे ऐप पर जाएँ</a>
+<header class="mast">
+  <a class="wordmark" href="./"><b>रुको</b><span>Ruko · <i data-i18n="brand.tag">pehle confirm karo</i></span></a>
+  <nav aria-label="Pages" data-i18n-aria="nav.pages"><a href="family.html" data-i18n="nav.family">परिवार</a><a href="about.html" data-i18n="nav.about">रुको क्या है</a></nav>
+  <div class="togs">
+    <button type="button" class="tog tog-lang" aria-pressed="false" aria-label="EN ⇄ हिं. भाषा बदलें। अभी हिन्दी। अंग्रेज़ी के लिए दबाएँ।" data-i18n-aria="tog.lang.aria"><span class="lg lg-en">EN</span><span class="swap" aria-hidden="true">⇄</span><span class="lg lg-hi">हिं</span></button>
+    <button type="button" class="tog tog-theme" aria-pressed="false" aria-label="थीम बदलें। अभी हल्की। गहरी थीम के लिए दबाएँ।" data-i18n-aria="tog.theme.aria"><svg class="ico sun" aria-hidden="true"><use href="icons.svg#sun"/></svg><svg class="ico moon" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
+  </div>
+  <button class="stopall" id="stopBtn" aria-label="रुको: सब रोक दो" data-i18n-aria="stop.aria"><svg class="ico" aria-hidden="true"><use href="icons.svg#hand"/></svg><span data-i18n="stop.label">रुको</span></button>
+</header>
+
+<main class="frame" id="main" tabindex="-1">
+  <section class="screen" id="s-consent" aria-labelledby="h-consent">
+    <div class="setup">
+      <div>
+        <p class="kicker"><span class="num" data-i18n="consent.num">१/३</span> <span data-i18n="consent.kicker">सहमति</span></p>
+        <h1 id="h-consent" data-i18n-html="consent.h">नमस्ते। <em>पहले</em> आपकी इजाज़त।</h1>
+        <p class="lede" id="consentText" data-i18n="consent.lede">रुको आपके voice note को सिर्फ़ धोखे से बचाने के लिए सुनेगा।</p>
+        <button class="mic" data-listen="consent"><span class="dot"><svg class="ico" aria-hidden="true"><use href="icons.svg#mic"/></svg></span><span data-i18n="consent.speak">बोलिए “हाँ”</span></button>
+        <div class="heard" id="consentHeard" hidden></div>
+      </div>
+      <div class="panel">
+        <ul class="promises">
+          <li><svg class="ico" aria-hidden="true"><use href="icons.svg#lock"/></svg><span data-i18n-html="consent.p1">आवाज़ जाँच के तुरंत बाद मिट जाती है। सिर्फ़ लिखा हुआ text और score रहता है।</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="icons.svg#hand"/></svg><span data-i18n-html="consent.p2">पैसा रोकना अभी <b>डेमो</b> है, असली पैसा नहीं जाता।</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="icons.svg#family"/></svg><span data-i18n-html="consent.p3">शक होने पर आपके परिवार वाले को ख़बर जाएगी।</span></li>
+        </ul>
+        <div class="yesno on"><button class="yes" id="consentYes"><svg class="ico" aria-hidden="true"><use href="icons.svg#tick"/></svg><span data-i18n="consent.yes">हाँ</span><small data-i18n="consent.yesSub">मैं सहमत हूँ</small></button><button class="no" id="consentNo"><svg class="ico" aria-hidden="true"><use href="icons.svg#cross"/></svg><span data-i18n="consent.no">नहीं</span><small data-i18n="consent.noSub">नहीं</small></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-lang" aria-labelledby="h-lang">
+    <div class="narrow">
+      <p class="kicker"><span class="num" data-i18n="setupLang.num">२/३</span> <span data-i18n="setupLang.kicker">बोली जाने वाली भाषा</span></p>
+      <h1 id="h-lang" data-i18n-html="setupLang.h">आप किस भाषा में <em>बात</em> करेंगे?</h1>
+      <p class="lede" data-i18n="setupLang.lede">बटन दबाइए या भाषा का नाम बोलिए।</p>
+      <div class="langs" id="langButtons"></div>
+      <button class="mic" data-listen="lang"><span class="dot"><svg class="ico" aria-hidden="true"><use href="icons.svg#mic"/></svg></span><span data-i18n="setupLang.speak">बोलिए</span></button>
+      <div class="heard" id="langHeard" hidden></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-contact" aria-labelledby="h-contact">
+    <div class="setup">
+      <div>
+        <p class="kicker"><span class="num" data-i18n="contact.num">३/३</span> <span data-i18n="contact.kicker">परिवार</span></p>
+        <h1 id="h-contact" data-i18n-html="contact.h">शक हो तो <em>किसे</em> फ़ोन करें?</h1>
+        <p class="lede" id="contactSay" data-i18n="contact.say">अपने बेटे या पोते का नाम और नंबर बोलिए।</p>
+        <button class="mic" data-listen="contact"><span class="dot"><svg class="ico" aria-hidden="true"><use href="icons.svg#mic"/></svg></span><span data-i18n="contact.speak">नाम और नंबर बोलिए</span></button>
+        <div class="heard" id="contactHeard" hidden></div>
+        <div class="yesno" id="contactConfirm"><button class="yes" id="contactYes"><svg class="ico" aria-hidden="true"><use href="icons.svg#tick"/></svg><span data-i18n="contact.ok">सही है</span><small data-i18n="contact.okSub">सही है</small></button><button class="no" id="contactNo"><svg class="ico" aria-hidden="true"><use href="icons.svg#cross"/></svg><span data-i18n="contact.again">दोबारा</span><small data-i18n="contact.againSub">फिर से बोलिए</small></button></div>
+      </div>
+      <div class="panel">
+        <button class="btn quiet" id="contactDemo"><svg class="ico" aria-hidden="true"><use href="icons.svg#play"/></svg><span><span data-i18n="contact.demo">डेमो: “राहुल, 98765 43210”</span><small data-i18n="contact.demoSub">कंप्यूटर की आवाज़, किसी असली इंसान की नहीं</small></span></button>
+        <details class="manual"><summary data-i18n="contact.manual">परिवार वाले टाइप करके भी सेव कर सकते हैं</summary>
+          <label class="field" for="cName" data-i18n="contact.name">नाम</label><input type="text" id="cName" placeholder="Rahul" autocomplete="off">
+          <label class="field" for="cPhone" data-i18n="contact.phone">मोबाइल · दस अंक</label><input type="tel" id="cPhone" placeholder="98765 43210" autocomplete="off">
+          <label class="field" for="cUpi" data-i18n="contact.upi">उनका UPI (ज़रूरी नहीं)</label><input type="text" id="cUpi" placeholder="rahul@okaxis" autocomplete="off">
+          <button class="btn ink" id="contactSave"><svg class="ico" aria-hidden="true"><use href="icons.svg#tick"/></svg><span data-i18n="contact.save">सेव करें</span></button>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-home" aria-labelledby="h-home">
+    <div class="home">
+      <div class="hero-col">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <p class="kicker" data-i18n="home.kicker">आज की जाँच</p>
+        <h1 id="h-home" data-i18n-html="home.h">पैसे माँगने वाला voice note आया है? <em>रुको।</em></h1>
+        <p class="lede" id="homeSay" data-i18n="home.lede">मुझे सुनाइए। मैं पहले जाँचूँगा, फिर आप तय करेंगे।</p>
+        <div class="stage">
+          <div class="orb-wrap">
+            <canvas id="orbCanvas" aria-hidden="true"></canvas>
+            <button class="orb" id="recordNote" aria-describedby="recordHelp"><svg class="ico mici" aria-hidden="true"><use href="icons.svg#mic"/></svg><svg class="ico stopi" aria-hidden="true"><use href="icons.svg#stop"/></svg><span class="vh" id="recordLabelVh" data-i18n="home.listenAria">सुनाइए</span></button>
+          </div>
+          <div class="orb-label"><span id="recordLabel" data-i18n="home.listen">सुनाइए</span><small id="recordHelp" data-i18n="home.help">फ़ोन का स्पीकर पास रखकर voice note चलाइए, फिर दोबारा दबाइए।</small></div>
+          <div class="recclock" id="recClock" aria-live="polite"></div>
+          <label class="upload"><svg class="ico" aria-hidden="true"><use href="icons.svg#clip"/></svg><span data-i18n="home.upload">WhatsApp voice note चुनें</span><input type="file" id="fileInput" accept="audio/*,.ogg,.opus,.m4a,.mp3,.wav,.webm" class="vh"></label>
+        </div>
+      </div>
+      <aside aria-labelledby="h-samples">
+        <div class="aside-h"><h2 id="h-samples" data-i18n="home.samples">नमूने · एक आज़माइए</h2><span class="sub" data-i18n="home.samplesSub">एक टैप, पूरा फ़्लो</span></div>
+        <ol class="ledger" id="sampleList"></ol>
+        <p class="note-syn" data-i18n-html="home.syn">ये सब <b>synthetic</b> आवाज़ें हैं, कंप्यूटर से बनी, किसी असली इंसान की नहीं।</p>
+        <div class="linkrow">
+          <a class="textbtn" href="family.html"><svg class="ico" aria-hidden="true"><use href="icons.svg#family"/></svg><span data-i18n="home.family">परिवार डैशबोर्ड</span></a>
+          <button class="textbtn" id="changeSetup"><svg class="ico" aria-hidden="true"><use href="icons.svg#globe"/></svg><span data-i18n="home.changeSetup">बोली / नंबर बदलें</span></button>
+          <button class="textbtn" id="openSettings"><svg class="ico" aria-hidden="true"><use href="icons.svg#server"/></svg><span data-i18n="home.server">सर्वर</span></button>
+          <button class="textbtn" id="resetBtn"><svg class="ico" aria-hidden="true"><use href="icons.svg#reset"/></svg><span data-i18n="home.reset">डेमो रीसेट</span></button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="screen" id="s-busy" aria-labelledby="busySay">
+    <div class="analysis">
+      <div>
+        <p class="kicker" data-i18n="busy.kicker">जाँच चल रही है</p>
+        <h1 class="h1" id="busySay" aria-live="polite" data-i18n="busy.say">मैं सुन रहा हूँ, एक सेकंड।</h1>
+        <div class="scope"><span class="scope-l" data-i18n="busy.live">लाइव</span><canvas id="scopeCanvas" aria-hidden="true"></canvas></div>
+      </div>
+      <ol class="steps" id="steps" aria-label="जाँच के चरण" data-i18n-aria="busy.stepsAria">
+        <li data-step="0"><span class="mk"><span data-i18n="busy.n1">१</span><svg class="ico" aria-hidden="true"><use href="icons.svg#tick"/></svg></span><div class="st"><span data-i18n="busy.s1">सुन रहा हूँ</span><small id="busySub" data-i18n="busy.s1sub">आवाज़ को लिखा जा रहा है</small><span class="val"></span></div></li>
+        <li data-step="1"><span class="mk"><span data-i18n="busy.n2">२</span><svg class="ico" aria-hidden="true"><use href="icons.svg#tick"/></svg></span><div class="st"><span data-i18n="busy.s2">आवाज़ असली है?</span><small data-i18n="busy.s2sub">नकली आवाज़ तो नहीं</small><span class="val"></span></div></li>
+        <li data-step="2"><span class="mk"><span data-i18n="busy.n3">३</span><svg class="ico" aria-hidden="true"><use href="icons.svg#tick"/></svg></span><div class="st"><span data-i18n="busy.s3">माँग कैसी है?</span><small data-i18n="busy.s3sub">पैसा, जल्दी, छुपाना</small><span class="val"></span></div></li>
+        <li data-step="3"><span class="mk"><span data-i18n="busy.n4">४</span><svg class="ico" aria-hidden="true"><use href="icons.svg#tick"/></svg></span><div class="st"><span data-i18n="busy.s4">फ़ैसला</span><small data-i18n="busy.s4sub">नतीजा</small><span class="val"></span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="screen" id="s-result" aria-labelledby="statusTitle">
+    <div class="verdict-grid">
+      <div>
+        <div class="status" id="statusBox" role="status">
+          <div class="vicon"><svg class="ico" aria-hidden="true"><use id="statusIconUse" href="icons.svg#hand"/></svg></div>
+          <div class="vkicker" id="statusKicker"></div>
+          <div class="title" id="statusTitle"></div>
+          <div class="say" id="statusSay"></div>
+          <div class="amount" id="statusAmount" hidden><b id="amtFig"></b><span id="amtTo"></span></div>
+          <div class="sim" id="simTag"><svg class="ico" aria-hidden="true"><use href="icons.svg#info"/></svg><span data-i18n="status.sim">डेमो वॉलेट · पैसा रोकना डेमो है</span></div>
+        </div>
+        <div class="ringcard" id="familyCard" hidden>
+          <div class="ringer" aria-hidden="true"><i></i><i></i><i></i><span class="bell"><svg class="ico"><use href="icons.svg#phone"/></svg></span></div>
+          <div><h3 id="familyTitle">परिवार को फ़ोन जा रहा है<span class="dots"></span></h3><p id="familyText"></p></div>
+        </div>
+        <div class="reply" id="replyCard">
+          <p id="replyHint" data-i18n="status.hintReply">“हाँ” या “नहीं” बोलिए</p>
+          <div class="reply-top">
+            <button class="mic" id="replyMic"><span class="dot"><svg class="ico" aria-hidden="true"><use href="icons.svg#mic"/></svg></span><span data-i18n="status.speak">बोलिए</span></button>
+            <div class="countdown" id="countdown" hidden><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="trk" cx="38" cy="38" r="32"/><circle class="bar" id="cdBar" cx="38" cy="38" r="32"/></svg><b id="cdNum">15</b></div>
+          </div>
+          <div class="timer" id="timer"></div>
+          <div class="heard" id="replyHeard" hidden></div>
+          <div class="yesno" id="bigButtons"><button class="yes" id="bigYes"><svg class="ico" aria-hidden="true"><use href="icons.svg#tick"/></svg><span data-i18n="status.yes">हाँ</span><small data-i18n="status.yesSub">हाँ</small></button><button class="no" id="bigNo"><svg class="ico" aria-hidden="true"><use href="icons.svg#cross"/></svg><span data-i18n="status.no">नहीं</span><small data-i18n="status.noSub">नहीं</small></button></div>
+        </div>
+        <div class="linkrow"><button class="btn ink" id="backHome" style="width:auto"><svg class="ico" aria-hidden="true"><use href="icons.svg#back"/></svg><span data-i18n="status.home">वापस</span></button></div>
+      </div>
+      <div class="side">
+        <details class="casefile" id="detailBox"><summary data-i18n="status.case">जाँच की फ़ाइल</summary><div id="details"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-settings" aria-labelledby="h-settings">
+    <div class="narrow">
+      <p class="kicker" data-i18n="settings.kicker">सेटिंग</p>
+      <h1 id="h-settings" data-i18n-html="settings.h">रुको का <em>सर्वर</em></h1>
+      <p class="lede" data-i18n="settings.lede">जाँच इसी सर्वर पर होती है। वेब पर इसे ख़ाली छोड़ दीजिए। फ़ोन ऐप में अपने कंप्यूटर का पता डालिए।</p>
+      <div class="pref-row">
+        <h2 data-i18n="settings.look">भाषा और थीम</h2>
+        <p data-i18n="settings.lookLead">ऊपर की पट्टी से भी बदल सकते हैं। पसंद इसी फ़ोन पर याद रहती है।</p>
+  <div class="togs">
+    <button type="button" class="tog tog-lang" aria-pressed="false" aria-label="EN ⇄ हिं. भाषा बदलें। अभी हिन्दी। अंग्रेज़ी के लिए दबाएँ।" data-i18n-aria="tog.lang.aria"><span class="lg lg-en">EN</span><span class="swap" aria-hidden="true">⇄</span><span class="lg lg-hi">हिं</span></button>
+    <button type="button" class="tog tog-theme" aria-pressed="false" aria-label="थीम बदलें। अभी हल्की। गहरी थीम के लिए दबाएँ।" data-i18n-aria="tog.theme.aria"><svg class="ico sun" aria-hidden="true"><use href="icons.svg#sun"/></svg><svg class="ico moon" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
+  </div>
+      </div>
+      <label class="field" for="apiBase" data-i18n="settings.url">सर्वर का पता</label>
+      <input type="url" id="apiBase" placeholder="http://192.168.1.20:8000" inputmode="url" autocomplete="off" spellcheck="false">
+      <div class="ok-line" id="apiStatus" aria-live="polite"></div>
+      <div class="linkrow">
+        <button class="btn ink" id="apiSave" style="width:auto"><svg class="ico" aria-hidden="true"><use href="icons.svg#tick"/></svg><span data-i18n="settings.save">जाँचें और सेव करें</span></button>
+        <button class="btn quiet" id="settingsBack" style="width:auto"><svg class="ico" aria-hidden="true"><use href="icons.svg#back"/></svg><span data-i18n="settings.back">वापस</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot"><span data-i18n="foot.note">Ruko prototype · Scaler × Wispr Flow “India Runs on Voice”</span><span data-i18n="foot.sim">पैसा रोकना डेमो है</span><a href="about.html" data-i18n="foot.about">परिचय</a><a href="family.html" data-i18n="foot.family">परिवार डैशबोर्ड</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="config.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="prefs.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

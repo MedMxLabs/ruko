@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F7F8">
+<meta name="description" content="Ruko Family dashboard: approve or block held payments, see alerts and every check.">
+<title>Ruko · Family dashboard</title>
+<script>(function(){try{var r=document.documentElement,q=new URLSearchParams(location.search),t=localStorage.getItem("ruko.theme");if(q.get("theme")==="dark"||q.get("theme")==="light")t=q.get("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";r.setAttribute("data-theme",t);r.style.colorScheme=t;var l=localStorage.getItem("ruko.uiLang");if(q.get("ui")==="en"||q.get("ui")==="hi")l=q.get("ui");if(l!=="en"&&l!=="hi")l="hi";r.lang=l;r.setAttribute("data-lang",l);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0B0B0D":"#F7F7F8");}catch(e){}})();</script>
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-sans-deva.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="family">
+<a class="skip" href="#main" data-i18n="skip.dash">सीधे डैशबोर्ड पर जाएँ</a>
+<header class="mast">
+  <a class="wordmark" href="./"><b>रुको</b><span>Ruko · <i data-i18n="brand.family">family</i></span></a>
+  <nav aria-label="Pages" data-i18n-aria="nav.pages"><a href="./" data-i18n="nav.elder">दादी का ऐप</a><a href="about.html" data-i18n="nav.about">रुको क्या है</a></nav>
+  <div class="togs">
+    <button type="button" class="tog tog-lang" aria-pressed="false" aria-label="EN ⇄ हिं. भाषा बदलें। अभी हिन्दी। अंग्रेज़ी के लिए दबाएँ।" data-i18n-aria="tog.lang.aria"><span class="lg lg-en">EN</span><span class="swap" aria-hidden="true">⇄</span><span class="lg lg-hi">हिं</span></button>
+    <button type="button" class="tog tog-theme" aria-pressed="false" aria-label="थीम बदलें। अभी हल्की। गहरी थीम के लिए दबाएँ।" data-i18n-aria="tog.theme.aria"><svg class="ico sun" aria-hidden="true"><use href="icons.svg#sun"/></svg><svg class="ico moon" aria-hidden="true"><use href="icons.svg#moon"/></svg></button>
+  </div>
+</header>
+<main class="frame" id="main">
+  <div class="fam-head">
+    <div>
+      <p class="kicker" data-i18n="family.kicker">परिवार डैशबोर्ड · Family dashboard</p>
+      <h1 data-i18n-html="family.h">जब दादी के फ़ोन पर “पैसे भेजो” आए, आख़िरी बात <em>आपकी</em>।</h1>
+    </div>
+    <div class="demo-note"><svg class="ico" aria-hidden="true"><use href="icons.svg#info"/></svg><span data-i18n-html="family.demo">डेमो: पैसा रोकना और फ़ोन कॉल <b>simulated</b> हैं (mock UPI वॉलेट)। जाँच के बाद आवाज़ मिट जाती है; सिर्फ़ लिखा हुआ text और score रहते हैं।</span></div>
+  </div>
+  <div class="stats" id="stats" aria-live="polite"><div><b class="num">–</b><span data-i18n="family.statChecks">जाँचें</span></div><div class="hot"><b class="num">–</b><span data-i18n="family.statHeld">अभी रुके</span></div><div class="good"><b class="num">–</b><span data-i18n="family.statStopped">धोखे रुके</span></div><div><b class="num">–</b><span data-i18n="family.statSaved">बचे हुए पैसे</span></div></div>
+
+  <div class="section-h"><h2 data-i18n="family.needs">आपका जवाब चाहिए</h2><span class="count" id="openCount"></span></div>
+  <div id="open"><div class="empty" data-i18n="family.loading">लोड हो रहा है…</div></div>
+
+  <div class="fam-cols">
+    <section aria-labelledby="h-alerts">
+      <div class="section-h"><h2 id="h-alerts" data-i18n="family.alerts">अलर्ट और कॉल</h2></div>
+      <ol class="timeline" id="alerts"></ol>
+    </section>
+    <section aria-labelledby="h-checks">
+      <div class="section-h"><h2 id="h-checks" data-i18n="family.checks">हर जाँच</h2><span class="count" data-i18n="family.ist">समय IST में</span></div>
+      <div class="tablewrap"><table><thead><tr><th scope="col" data-i18n="family.th.time">समय</th><th scope="col" data-i18n="family.th.said">क्या कहा गया</th><th scope="col" data-i18n="family.th.clone">नकली</th><th scope="col" data-i18n="family.th.scam">धोखा</th><th scope="col" data-i18n="family.th.risk">जोखिम</th><th scope="col" data-i18n="family.th.amount">रकम</th><th scope="col" data-i18n="family.th.pay">भुगतान</th><th scope="col"><span class="vh" data-i18n="family.th.act">कार्रवाई</span></th></tr></thead><tbody id="checks"></tbody></table></div>
+    </section>
+  </div>
+</main>
+<footer class="foot"><span data-i18n="foot.familyView">Ruko prototype · परिवार का दृश्य</span><a href="./" data-i18n="nav.elder">दादी का ऐप</a><a href="about.html" data-i18n="nav.about">रुको क्या है</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="config.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="prefs.js" defer></script>
+<script src="family.js" defer></script>
+</body>
+</html>

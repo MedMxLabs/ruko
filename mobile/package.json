@@ -1,0 +1,19 @@
+{
+  "name": "ruko-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ruko Android app: the same Ruko web UI wrapped with Capacitor. Talks to a Ruko server over HTTP(S).",
+  "license": "MIT",
+  "scripts": {
+    "sync-web": "node scripts/sync-web.mjs",
+    "sync": "node scripts/sync-web.mjs && npx cap sync android",
+    "apk": "node scripts/sync-web.mjs && npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}

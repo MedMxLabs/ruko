@@ -1,0 +1,23 @@
+[
+  {
+    "id": "elder_haan",
+    "file": "elder_haan.ogg",
+    "voice": "hi-IN-SwaraNeural",
+    "rate": "-15%",
+    "text": "हाँ, भेज दो।"
+  },
+  {
+    "id": "elder_nahi",
+    "file": "elder_nahi.ogg",
+    "voice": "hi-IN-SwaraNeural",
+    "rate": "-15%",
+    "text": "नहीं, रुको।"
+  },
+  {
+    "id": "elder_contact",
+    "file": "elder_contact.ogg",
+    "voice": "hi-IN-SwaraNeural",
+    "rate": "-15%",
+    "text": "राहुल, नौ आठ सात छह पाँच, चार तीन दो एक शून्य।"
+  }
+]
